@@ -8,13 +8,13 @@ const geo = new T.InstancedBufferGeometry();
 geo.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); geo.setIndex([0, 1, 2, 0, 2, 3]);
 for (const k in A) { buf[k] = new Float32Array(MAX * A[k]); geo.setAttribute(k, new T.InstancedBufferAttribute(buf[k], A[k]).setUsage(T.DynamicDrawUsage)); }
 const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: G,
-  vertexShader: `attribute vec3 aP,aX,aS; attribute vec4 aC; varying vec2 vU; varying vec4 vC; varying float vK; varying vec3 vW;
-  void main(){ vU=position.xy; vC=aC; vK=aS.z; vec3 c=aP; float l=length(aX); vec3 w;
+  vertexShader: `attribute vec3 aP,aX,aS; attribute vec4 aC; varying vec2 vU; varying vec4 vC; varying float vK,vSz; varying vec3 vW;
+  void main(){ vU=position.xy; vC=aC; vK=aS.z; vSz=aS.x; vec3 c=aP; float l=length(aX); vec3 w;
     if(l>.0001){ vec3 ax=aX/l, s=normalize(cross(ax,cameraPosition-c)); w=c+ax*(position.y*l*.5)+s*position.x*aS.x; }
     else { float a=aS.y; vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy*aS.x; if(vK>4.5) w=c+vec3(q.x,0.,q.y);
       else w=c+vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])*q.x+vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1])*q.y; }
     vW=w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
-  fragmentShader: `${GLSL} varying vec2 vU; varying vec4 vC; varying float vK; varying vec3 vW;
+  fragmentShader: `${GLSL} varying vec2 vU; varying vec4 vC; varying float vK,vSz; varying vec3 vW;
   void main(){ float r=length(vU), a=0.; vec3 c=vC.rgb; float cover=0.;
     if(vK<.5){ a=pow(max(1.-r,0.),2.2); }                                                      // glow
     else if(vK<1.5){ float x=abs(vU.x),y=abs(vU.y); a=pow(max(1.-x,0.),1.6)*smoothstep(1.,.55,y); c+=vec3(1.)*pow(max(1.-x*2.6,0.),2.)*max(max(c.r,c.g),c.b)*.8; } // streak
@@ -22,11 +22,11 @@ const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T
     else if(vK<3.5||vK>4.5){ a=smoothstep(.72,.93,r)*smoothstep(1.,.95,r)+.12*smoothstep(.3,.95,r)*step(r,.97); }   // ring
     else { vec2 u=vU*.2+vC.a*5.; float n=texture2D(uNoise,u).r*.5+texture2D(uNoise,u*3.3).g*.6; float d=smoothstep(1.05,.0,r+(.5-n)*1.3); a=d; c=mix(vec3(.5,.06,.01),c,d)*(.4+d*d*2.6); cover=.25; } // fire
     float al=vK>1.5&&vK<2.5||vK>3.5&&vK<4.5?clamp(vC.a,0.,1.):vC.a; a*=al; if(a<.003) discard;
-    if(cover>.9) c=airFog(c,vW,cameraPosition); gl_FragColor=vec4(c*a,a*cover);
+    if(vK>1.5&&vK<4.5&&vK!=3.) a*=mix(1.,smoothstep(0.,2.6,vW.y-(vW.z<276.&&abs(vW.x)<440.&&abs(vW.y-4.)<6.?3.6:-9.)),step(3.,vSz)); if(cover>.9) c=airFog(c,vW,cameraPosition); gl_FragColor=vec4(c*a,a*cover);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }` });
-const mesh = new T.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.layers.set(1); scene.add(mesh);
+const mesh = new T.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.layers.set(1); mesh.keep = 1; scene.add(mesh);
 
 let n = 0;
 export const GLOW = 0, STREAK = 1, SMOKE = 2, RING = 3, FIRE = 4, FLAT = 5;
@@ -48,7 +48,7 @@ const tv = V();
 export const spray = (cnt, p, sp, up, fn) => { for (let i = 0; i < cnt; i++) { const a = rnd(0, 6.28), f = rnd(-1, 1), s = Math.sqrt(1 - f * f), q = sp * rnd(.25, 1); tv.set(Math.cos(a) * s * q, f * q + up, Math.sin(a) * s * q); fn(tv); } };
 
 /* ---------- pooled lights and debris: allocated once so nothing recompiles mid-fight ---------- */
-const lights = Array.from({ length: TOUCH ? 2 : 4 }, () => { const l = new T.PointLight(0xffffff, 0, 50, 1.6); scene.add(l); return { l, t: 0, d: 1, i: 0 }; }); let lc = 0;
+const lights = Array.from({ length: TOUCH ? 2 : 4 }, () => { const l = new T.PointLight(0xffffff, 0, 50, 1.6); l.keep = 1; scene.add(l); return { l, t: 0, d: 1, i: 0 }; }); let lc = 0;
 export function flash(p, col, i, dist, dur) { const e = lights[lc = (lc + 1) % lights.length]; e.l.position.copy(p); e.l.color.setRGB(...col); e.l.distance = dist; e.i = i; e.t = e.d = dur; }
 const dg = new Geo(); dg.box(0, -.25, 0, .7, .5, .35, [.09, .09, .1]); dg.box(.2, -.1, .2, .3, .3, .5, [.16, .15, .14]);
 const DN = TOUCH ? 40 : 110, dm = new T.InstancedMesh(dg.build(), std({ vertexColors: true, metalness: .6, roughness: .6 }), DN), ds = Array.from({ length: DN }, () => ({ p: V(0, -999, 0), v: V(), r: V(), w: V(), l: 0, s: 1 })); let dc = 0; dm.frustumCulled = false; dm.castShadow = true; scene.add(dm);

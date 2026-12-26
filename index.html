@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ironman</title>
-<meta name="claude:search" content="Ironman is a 3D browser action game, an open-world superhero flying game. The player wears a red and gold flying suit in a living modern city with traffic, weather and day and night, plays six story missions, answers emergencies, rescues people, races, drives cars, opens eight hidden caches and fights a final boss. It works with keyboard and mouse, touch or a gamepad, and saves progress in the browser.">
+<meta name="claude:search" content="Ironman is a 3D browser action game, an open-world superhero flying game. The player wears a red and gold flying suit in a living modern city with traffic, weather and day and night, starts in a private workshop, puts on the armour piece by piece, defends the city from attacks that keep getting harder, brings tech home to build new suits, rescues people, races, drives cars and opens hidden caches. It works with keyboard and mouse, touch or a gamepad, and saves progress in the browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@500;600;800;900&family=Saira+Semi+Condensed:wght@400;500;600&display=swap">
@@ -16,23 +16,24 @@
 <div id="banner" role="status"></div>
 <div id="sub" aria-live="polite"></div>
 <div id="prompt"></div>
+<div id="fade"></div>
 
 <div id="touch" hidden>
   <div id="stick"><i></i></div>
   <button data-t="fire" class="xl">Fire</button><button data-t="up" class="l">Up</button><button data-t="down">Dive</button><button data-t="beam">Beam</button>
-  <button data-t="missiles">Missile</button><button data-t="kick">Kick</button><button data-t="roll">Roll</button><button data-t="scan">Scan</button><button data-t="weapon">Repulsor</button><button data-t="car">Drive</button><button data-t="pause" aria-label="Pause">II</button>
+  <button data-t="missiles">Missile</button><button data-t="bombs">Bomb</button><button data-t="hulk" hidden>Hulk</button><button data-t="kick">Kick</button><button data-t="roll">Roll</button><button data-t="scan">Scan</button><button data-t="weapon">Repulsor</button><button data-t="car">Drive</button><button data-t="pause" aria-label="Pause">II</button>
 </div>
 
 <main id="start">
   <div class="copy">
     <h1>Ironman</h1>
-    <p class="lead">The city is awake. So is something under the bay.</p>
-    <p>Take the suit off the tower and go anywhere: under the bridge, up the waterfall, down into the lab beneath the mountain. Old war machines are switching back on, and somebody has to answer the calls.</p>
+    <p class="lead">The city needs you. The suit is ready.</p>
+    <p>Fly out of the lair, stop the machines before they tear the city apart, and carry their tech home to build better armour. The longer you stay out, the more it is worth.</p>
     <div class="go"><button id="play" class="main" disabled><span>Powering up</span><i id="bar"></i></button><button id="how">Controls</button></div>
     <p id="cont" hidden></p>
     <div class="row" id="qual" role="group" aria-label="Graphics quality"><button data-q="low">Low</button><button data-q="med">Medium</button><button data-q="high">High</button></div>
   </div>
-  <p class="credit">Unofficial fan game. Suit model “Iron-man Mark 7” by <a href="https://sketchfab.com/3dworldz">3D MODELS</a>, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, rigged and animated for this game.</p>
+  <p class="credit">Unofficial fan game. Suit model “Iron-man Mark 7” by <a href="https://sketchfab.com/3dworldz">3D MODELS</a>, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, rigged and animated for this game. Car “Car Concept” by Eric Chadwick, Darmstadt Graphics Group, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, simplified and repainted. Body from MakeHuman, lair models and all photo textures from Poly Haven, both CC0.</p>
 </main>
 
 <section id="pause" class="sheet" hidden>
@@ -44,12 +45,12 @@
         <label for="inv" class="ck"><input id="inv" type="checkbox"> Invert vertical look</label>
         <div class="row" id="qual2" role="group" aria-label="Graphics quality"><button data-q="low">Low</button><button data-q="med">Medium</button><button data-q="high">High</button></div>
         <p class="lab">Sky</p><div class="row" role="group" aria-label="Sky and weather"><button data-sky="auto">Changing</button><button data-sky="day">Day</button><button data-sky="golden">Golden hour</button><button data-sky="night">Night</button><button data-sky="storm">Storm</button></div>
-        <button id="photo">Photo mode</button><button id="quit" hidden>Leave this mission</button><button id="wipe">Clear saved progress</button>
+        <button id="photo">Photo mode</button><button id="quit" hidden>Leave this race</button><button id="wipe">Clear saved progress</button>
       </div></div>
     <button id="resume" class="main">Resume</button></div>
 </section>
 
-<section id="end" class="sheet" hidden><div><h2>The city is safe</h2><p>The Warden is at the bottom of the bay and every machine it woke has gone still. Down on the promenade, people are looking up.</p><p id="stats"></p><button id="roam" class="main">Keep flying</button></div></section>
+<section id="bench" class="sheet" hidden><div><h2>Upgrades</h2><p id="btech"></p><ul id="ups"></ul><button id="bclose" class="main">Done</button></div></section>
 <button id="exitphoto" hidden>Exit photo mode</button>
 <p id="err" hidden></p>
 <script type="module" src="js/game.js"></script>

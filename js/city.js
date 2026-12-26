@@ -12,19 +12,23 @@ export const PAD = V(0, 150, 33), TOWER = { x: 0, z: 0, top: 0 }, CACHES = [], P
 const cells = [], trees = [], pines = [], bushes = [], lampsL = [], pads = [], props = { bench: [], bin: [], hyd: [], cone: [], umb: [] }; export { props };
 
 /* ---------- facade material: glass that mirrors the sky and the street, rooms with depth, lit shops, screens ---------- */
-export const facade = std({ vertexColors: true }, s => {
+const TL = new T.TextureLoader(), photo = (n, c) => { const t = TL.load(`assets/city/${n}.jpg`, undefined, undefined, () => { }); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (c) t.colorSpace = T.SRGBColorSpace; return t; };
+const PH = { tBr: { value: photo('brick_d', 1) }, tBn: { value: photo('brick_n') }, tSt: { value: photo('stone_d', 1) }, tSn: { value: photo('stone_n') }, tAs: { value: photo('asphalt_d', 1) } };
+export const photosReady = () => Promise.all(Object.values(PH).map(u => new Promise(ok => { const w = () => u.value.image?.complete ? ok() : setTimeout(w, 40); w(); setTimeout(ok, 12000); })));
+export const facade = std({ vertexColors: true }, s => { Object.assign(s.uniforms, PH);
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aB; varying vec2 vM; flat varying vec2 vB; varying vec3 vNw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=uv; vB=aB; vNw=mat3(modelMatrix)*normal;');
   s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', `#include <fog_pars_fragment>
-  varying vec2 vM; flat varying vec2 vB; varying vec3 vNw; float fR,fM; vec3 fE;
+  varying vec2 vM; flat varying vec2 vB; varying vec3 vNw; uniform sampler2D tBr,tBn,tSt,tSn; float fR,fM; vec3 fE,fN;
+  void skin(inout vec3 col, vec2 p, float amt){ vec3 t; vec3 q; if(col.r>col.b*1.55){ t=texture2D(tBr,p/1.9).rgb/vec3(.26,.135,.085); q=texture2D(tBn,p/1.9).xyz; } else { t=vec3(dot(texture2D(tSt,p/3.1).rgb,vec3(.4))/.2); q=texture2D(tSn,p/3.1).xyz; } col*=mix(vec3(1.),t,amt); fN=(q*2.-1.)*vec3(1.1,1.1,1.)*amt; }
   vec3 room(vec2 p, vec2 cs, vec3 rd, float h, float lit){
     vec3 inv=1./max(abs(rd),vec3(.0001)); float tx=(rd.x>0.?cs.x-p.x:p.x)*inv.x, ty=(rd.y>0.?cs.y-p.y:p.y)*inv.y, tz=(4.5+h*3.)*inv.z, t=min(tx,min(ty,tz)); vec3 q=vec3(p,0.)+rd*t; vec3 wall=mix(vec3(.5,.47,.42),mix(vec3(.3,.36,.42),vec3(.52,.4,.3),hash(vec2(h,3.))),.5);
     vec3 c=t==ty?(rd.y>0.?vec3(.62)+lit*2.2*step(abs(fract(q.x*.6)-.5),.2)*step(abs(fract(q.z*.35)-.5),.16):vec3(.2,.17,.14)):(t==tz?wall*(1.-.55*step(q.y,1.1+fract(h*7.)*1.1)*step(.3,fract(q.x*.45+h))):wall*.8);
     float tb=(1.7+h-0.)*inv.z; vec3 d=vec3(p,0.)+rd*tb; if(tb<t && d.y<.95 && fract(d.x*.38+h*5.)>.42) c=vec3(.12,.1,.09)+vec3(.1,.2,.3)*step(.72,d.y)*lit; return c*mix(.10*exp(-q.z*.3)+.02,.85,lit); }
-  vec3 mirrored(vec3 q, vec3 d){ vec3 c=skyBase(d); vec4 k=clouds(d); c=c*(1.-k.a)+k.rgb; float l=max(length(d.xz),.02); vec3 h=q+d*(80./l); vec2 id=floor(h.xz/34.); float H=18.+pow(hash(id),1.6)*105.; float s=smoothstep(H+1.5,H-1.5,h.y)*step(d.y,l*3.);
-    float w=step(.35,fract(h.y/3.9))*.6+.4; vec3 b=(uHor*.42+uSunC*.05*step(.5,hash(id+4.)))*mix(.35,1.,hash(id+9.))*w; b+=uNight*vec3(1.,.72,.42)*.5*step(.62,hash(floor(vec2(h.x+h.z,h.y)/vec2(3.,3.9)))); return mix(c,b,s*step(abs(q.x),700.)); }
+  vec3 mirrored(vec3 q, vec3 d){ vec3 c=skyBase(d); vec4 k=clouds(d); c=c*(1.-k.a)+k.rgb; float l=max(length(d.xz),.02); vec3 h=q+d*(80./l); vec2 id=floor(h.xz/34.); float H=10.+pow(hash(id),2.)*92.; float s=smoothstep(H+1.5,H-1.5,h.y)*step(d.y,l*3.);
+    float w=.86+.14*smoothstep(.3,.42,fract(h.y/3.9)); vec3 b=mix(uHor*.5,uZen*.75+uHor*.12,hash(id+7.))*mix(.55,1.1,hash(id+9.))*w*(.72+.28*smoothstep(0.,H,h.y))+uSunC*.05*step(.6,hash(id+4.)); b+=uNight*vec3(1.,.72,.42)*.5*step(.62,hash(floor(vec2(h.x+h.z,h.y)/vec2(3.,3.9)))); return mix(c,b,s*step(abs(q.x),700.)); }
   vec3 neon(float h){ return h<.25?vec3(.1,.75,1.):h<.5?vec3(1.,.12,.55):h<.7?vec3(.55,.2,1.):h<.85?vec3(1.,.5,.1):vec3(.2,1.,.6); }
   void facadeFx(inout vec3 col){
-    fR=.86; fM=0.; fE=vec3(0.); vec3 n=normalize(vNw); float kind=floor(vB.y+.5), seed=floor(vB.x+.5); bool top=n.y>.6; vec3 v=normalize(vWP-cameraPosition);
+    fR=.86; fM=0.; fE=vec3(0.); fN=vec3(0.); vec3 n=normalize(vNw); float kind=floor(vB.y+.5), seed=floor(vB.x+.5); bool top=n.y>.6; vec3 v=normalize(vWP-cameraPosition);
     if(kind>7.5){ fE=col*(.85+.15*sin(uT*3.+vWP.x*.2))*2.4; col*=.1; fR=.4; return; }
     if(kind>6.5){ fR=.38; fM=.55; col*=.85+.3*texture2D(uNoise,(top?vWP.xz:vec2(vM.x,vWP.y))*.11).g; return; }
     if(kind>5.5){ fE=col*(.12+uNight*3.4); col=vec3(.5); return; }
@@ -34,33 +38,39 @@ export const facade = std({ vertexColors: true }, s => {
       fE=mix(b*.22,a,w)*px*(.55+uNight*2.); col=vec3(.03); fR=.25; return; }
     col*=.88+.24*n2; col*=mix(1.,.72+.42*n3,.55); float hg=vWP.y-4.; if(!top) col*=.72+.28*smoothstep(0.,5.,hg);
     if(top){ col*=.8+.35*n1; float pud=smoothstep(.5,.66,n1)*max(uWet,.0); fR=mix(.9,.12,pud); col*=1.-.45*uWet; return; }
-    if(kind<.5||n.y<-.5){ fR=.8-.35*uWet; return; }
+    if(kind<.5||n.y<-.5){ if(abs(n.y)<.5) skin(col,vec2(vM.x,vWP.y),.8); fR=.8-.35*uWet; return; }
     vec2 cs=kind<1.5?vec2(3.2,3.6):kind<2.5?vec2(1.6,3.9):kind<3.5?vec2(4.8,3.6):vec2(3.2,5.4), q=vM/cs, id=floor(q), f=q-id, aa=fwidth(q)*1.1; float det=1.-smoothstep(.22,.75,max(aa.x,aa.y)), dl=1.-smoothstep(.6,1.6,max(aa.x,aa.y));
     vec4 w=kind<1.5?vec4(.22,.78,.2,.8):kind<2.5?vec4(.022,.978,.012,.988):kind<3.5?vec4(.03,.97,.3,.9):vec4(.05,.95,.07,.72);
     float m=smoothstep(w.x-aa.x,w.x+aa.x,f.x)*(1.-smoothstep(w.y-aa.x,w.y+aa.x,f.x))*smoothstep(w.z-aa.y,w.z+aa.y,f.y)*(1.-smoothstep(w.w-aa.y,w.w+aa.y,f.y)); m=mix((w.y-w.x)*(w.w-w.z),m,det);
     vec3 tn=vec3(n.z,0.,-n.x); vec3 rd=vec3(dot(v,tn),v.y,max(-dot(v,n),.02)); float h=hash(id+seed*17.3), fl=hash(vec2(id.y,seed)); vec2 rs=kind<2.5&&kind>1.5?vec2(4.8,3.9):cs; vec2 rq=vM/rs, ri=floor(rq); float rh=hash(ri+seed*3.1);
     float p=kind<1.5?.36:kind<2.5?mix(.12,.8,step(.55,fl)):.42; float on=mix(p,step(1.-p,rh),dl)*uNight; if(kind>3.5) on=max(.25,uNight); vec3 warm=mix(vec3(1.,.72,.42),vec3(.82,.92,1.),step(kind<1.5?.8:.45,hash(vec2(rh,5.))));
     vec3 in_=mix(vec3(.05)+on*.42,room((rq-ri)*rs,rs,rd,rh,on),det*step(max(aa.x,aa.y),.7)); if(kind<3.5){ float bl=step(.62,h)*step(1.-(h-.6)*1.6,(f.y-w.z)/(w.w-w.z)); in_=mix(in_,vec3(.42,.4,.36)*(.12+on*.5),bl*det); }
-    vec3 wob=(vec3(hash(id+2.),hash(id+5.),hash(id+8.))-.5)*(kind<2.5&&kind>1.5?.022:.04); vec3 rf=reflect(v,normalize(n+wob)); float fr=pow(1.-max(-dot(v,n),0.),5.); bool cw=kind>1.5&&kind<2.5; float F=mix(cw?.34:.1,1.,fr); vec3 tint=cw?mix(vec3(.78,.8,.8),col*2.7,.5):vec3(.94,.97,1.);
+    vec3 wob=(vec3(hash(id+2.),hash(id+5.),hash(id+8.))-.5)*(kind<2.5&&kind>1.5?.022:.04); vec3 rf=reflect(v,normalize(n+wob)); float fr=pow(1.-max(-dot(v,n),0.),5.); bool cw=kind>1.5&&kind<2.5; float F=mix(cw?.34:.2,1.,fr); vec3 tint=cw?mix(vec3(.78,.8,.8),col*2.7,.5):vec3(.94,.97,1.);
     vec3 mir=mirrored(vWP,rf); vec3 glow=in_*warm*(on*(.35+1.1*fract(rh*7.3)))*(kind>3.5?1.7:1.)+in_*(1.-on)*(uHor*.6+.02)*(cw?tint:vec3(1.)); vec3 fc=glow*(1.-F)+mir*F*mix(tint,vec3(1.),fr);
     float ed=smoothstep(0.,.05,min(f.x-w.x,w.y-f.x))*smoothstep(0.,.04,w.w-f.y); fc*=mix(1.,.55+.45*ed,det);
-    fE=fc*m; vec3 wallc=cw?vec3(.09,.1,.11)+col*.15:col*(1.-.3*det*smoothstep(.05,.0,abs(f.y-w.z+.03))); if(kind>3.5){ float sg=step(.76,f.y)*step(f.y,.95); vec3 nc=neon(hash(vec2(floor(id.x/3.),seed))); wallc=mix(wallc,vec3(.05),sg); fE+=nc*sg*det*step(.3,hash(vec2(floor(id.x/3.),seed+4.)))*(.25+uNight*1.6)*step(.35,hash(floor(vM*vec2(3.,7.))+seed))*step(abs(f.y-.855),.05); }
-    col=mix(wallc,vec3(.012),m); fR=mix(cw?.4:.85-.3*uWet,.07,m); fM=cw?(1.-m)*.7:0.; }`)
-    .replace('#include <color_fragment>', '#include <color_fragment>\nfacadeFx(diffuseColor.rgb);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=fR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=fM;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=fE;');
+    bool pun=kind<1.5||kind>2.5&&kind<3.5; vec2 P=f*cs, lo=vec2(w.x,w.z)*cs, hi=vec2(w.y,w.w)*cs, fw=aa*cs; float dp=kind<1.5?.36:.24; vec2 G=P+rd.xy/max(rd.z,.18)*dp; float near_=1.-smoothstep(.10,.34,max(fw.x,fw.y));
+    vec3 skn=col; float amt=1.-smoothstep(.12,.5,max(fw.x,fw.y)); if(!cw) skin(skn,vec2(vM.x,vWP.y),amt); vec3 extra=vec3(0.); float solid_=0.; vec3 sc_=vec3(0.);
+    if(pun){ vec3 lt=mix(col,vec3(dot(col,vec3(.4)))*1.2+.1,.65); float inG=step(lo.x,G.x)*step(G.x,hi.x)*step(lo.y,G.y)*step(G.y,hi.y);   // set-back glass, with real reveals, frames, sills and lintels
+      vec3 rev=lt*(G.y>hi.y?.3:G.y<lo.y?1.05:.62); vec2 e=min(G-lo,hi-G); float fr_=max(smoothstep(.10,.075,min(e.x,e.y)),0.); float mid=(lo.x+hi.x)*.5; if(kind<1.5){ fr_=max(fr_,smoothstep(.05,.03,abs(G.x-mid))); fr_=max(fr_,smoothstep(.05,.03,abs(G.y-mix(lo.y,hi.y,.58)))); } else fr_=max(fr_,smoothstep(.06,.04,abs(fract((G.x-lo.x)/1.504)-.5)*1.504-.0));
+      vec3 frc=mod(seed,3.)<1.?vec3(.32,.31,.29):vec3(.035,.04,.045); solid_=mix(0.,max(1.-inG,fr_),near_); sc_=inG>.5?frc:rev; fc*=mix(1.,mix(.5,1.,smoothstep(0.,.7,hi.y-G.y)),near_);
+      float sx=smoothstep(.0,.02,min(P.x-lo.x+.14,hi.x+.14-P.x)); float sill=sx*step(lo.y-.2,P.y)*step(P.y,lo.y), sh=sx*step(lo.y-.42,P.y)*step(P.y,lo.y-.2); if(kind<1.5){ float lin=sx*step(hi.y,P.y)*step(P.y,hi.y+.3); skn=mix(skn,lt*1.02,lin*near_); } skn=mix(skn,lt*1.15,sill*near_); skn*=1.-.42*sh*near_; float cor=smoothstep(.10,.0,abs(P.y-.06))*.3; skn*=1.-cor*near_; }
+    fE=fc*m*(1.-solid_); vec3 wallc=cw?vec3(.09,.1,.11)+col*.15:skn; if(kind>3.5){ float sg=step(.76,f.y)*step(f.y,.95); vec3 nc=neon(hash(vec2(floor(id.x/3.),seed))); wallc=mix(wallc,vec3(.05),sg); fE+=nc*sg*det*step(.3,hash(vec2(floor(id.x/3.),seed+4.)))*(.25+uNight*1.6)*step(.35,hash(floor(vM*vec2(3.,7.))+seed))*step(abs(f.y-.855),.05); }
+    col=mix(wallc,mix(vec3(.012),sc_,solid_),m); fN*=1.-m; fR=mix(cw?.4:.85-.3*uWet,mix(.07,.6,solid_),m); fM=cw?(1.-m)*.7:0.; }`)
+    .replace('#include <color_fragment>', '#include <color_fragment>\nfacadeFx(diffuseColor.rgb);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=fR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=fM;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=fE;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 wn=normalize(vNw), wt=vec3(wn.z,0.,-wn.x); normal=normalize(normal+(viewMatrix*vec4(wt*fN.x+vec3(0.,1.,0.)*fN.y,0.)).xyz); }');
 }, 'facade');
 
 /* ---------- ground material: lanes, crossings, paving, lawns, rock, forest floor, snow ---------- */
 const land = std({ roughness: .95 }, s => {
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNw=normal;');
+  Object.assign(s.uniforms, PH); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNw=normal;');
   s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', `#include <fog_pars_fragment>
-  varying vec3 vNw; float gR;
+  varying vec3 vNw; uniform sampler2D tAs,tSt; float gR;
   void street(inout vec3 col){ vec2 p=vWP.xz; if(max(abs(p.x-(${LAB.x}.)),abs(p.y-(${LAB.z}.)))<${LAB.r}. && vWP.y>55.) discard; float y=vWP.y; float n1=texture2D(uNoise,p*.006).r,n2=texture2D(uNoise,p*.07).g,n3=texture2D(uNoise,p*.6).b,n4=texture2D(uNoise,p*.021).g; float inC=inCity(p); vec3 c; gR=.9;
     vec3 grass=mix(vec3(.05,.07,.025),vec3(.115,.125,.05),n2*.7+n1*.5);
     if(inC>.5){ vec2 q=mod(p+39.,78.)-39., e=39.-abs(q); float d=min(e.x,e.y), o=max(e.x,e.y), al=e.x<e.y?p.y:p.x, ty=cellType(p), nx=step(14.,o), slab=step(4.08,y);
-      vec3 asph=vec3(.082,.083,.086)*(.8+.35*n2+.22*n3); asph*=1.-.3*smoothstep(.012,.0,abs(n4-.5)); asph=mix(asph,vec3(.056),step(.62,texture2D(uNoise,floor(p/vec2(9.,5.))*.13).b)*.35);
+      vec3 asph=vec3(.082,.083,.086)*(.8+.35*n2+.22*n3); { float g1=dot(texture2D(tAs,p/3.7).rgb,vec3(.4))/.092, g2=dot(texture2D(tAs,p.yx/11.3).rgb,vec3(.4))/.092; asph*=clamp(pow(g1,1.5),.35,2.2)*(.6+.4*g2); } asph*=1.-.5*smoothstep(.007,.0,abs(n4-.5)); asph=mix(asph,vec3(.03),smoothstep(.55,.8,n2)*smoothstep(1.6,.3,abs(abs(d-4.4)-.1))*.4); asph=mix(asph,vec3(.056),step(.62,texture2D(uNoise,floor(p/vec2(9.,5.))*.13).b)*.35);
       asph*=1.+.12*smoothstep(1.2,.2,abs(abs(d-4.4)-1.9)); float ln=(smoothstep(.07,.04,abs(d-.18))*1.)*nx; float ds=smoothstep(.07,.04,abs(d-4.5))*step(.55,fract(al/9.))*nx; float st=smoothstep(.2,.15,abs(o-13.7))*step(d,8.6);
       float zb=step(10.2,o)*step(o,12.9)*step(.5,fract(al*.0+d*.8))*step(d,8.5); vec3 paint=mix(vec3(.5),vec3(.55,.36,.05),ln); float wear=.55+.45*smoothstep(.3,.6,n2); asph=mix(asph,paint,clamp(ln+ds+zb+st,0.,1.)*wear);
-      vec2 tl=abs(fract(p/1.5)-.5); vec3 pave=vec3(.23,.225,.215)*(.8+.35*n2+.1*n3)*(1.-.35*smoothstep(.47,.49,max(tl.x,tl.y))); if(ty>1.5&&ty<2.5){ float k=length(q); pave=mix(vec3(.3,.27,.23),vec3(.15,.13,.12),step(.5,fract(k*.12+atan(q.y,q.x)*1.909859)))*(.85+.3*n2); }
+      vec2 tl=abs(fract(p/1.5)-.5); vec3 pave=vec3(.25,.243,.23)*(.8+.35*n2+.1*n3)*clamp(dot(texture2D(tSt,p/3.6).rgb,vec3(.4))/.2,.3,1.7); if(ty>1.5&&ty<2.5){ float k=length(q); pave=mix(vec3(.3,.27,.23),vec3(.15,.13,.12),step(.5,fract(k*.12+atan(q.y,q.x)*1.909859)))*(.85+.3*n2); }
       pave=mix(pave,vec3(.34,.33,.31),step(d,9.35)); float inner=smoothstep(12.6,12.9,d); bool lawn=ty>.5&&ty<1.5||ty>5.5&&p.x<195.; if(lawn){ float path=min(min(abs(q.x+4.*sin(q.y*.15)),abs(q.y+4.*sin(q.x*.13))),abs(length(q)-15.)); pave=mix(pave,mix(vec3(.3,.25,.18)*(.8+.3*n2),grass*1.15,smoothstep(1.3,1.6,path)),inner); }
       if(ty>2.5&&ty<3.5) pave=mix(pave,vec3(.12,.118,.112)*(.7+.6*n2),inner);
       c=mix(asph,pave,slab); if(y>4.05&&abs(vNw.y)<.5) c=vec3(.3); float pd=smoothstep(.36,.62,texture2D(uNoise,p*.021).g+uWet*.22); c*=1.-uWet*(.45+.2*pd); gR=mix(.88-.1*n2,mix(.42,.06,pd),uWet); }
@@ -104,14 +114,14 @@ const TYPES = {
   truss(c, x, z, w, d, h) { const sd = R() * 90 | 0, col = pick(GLASS); w = d = snap(Math.min(w, d), 3.2); let y = podium(c, x, z, w + 2, d + 2, sd), W = w / 2; const n = Math.max(3, Math.round(h / 23.4)), H = 23.4; for (let i = 0; i < n; i++) { const k = 1 - .5 * i / n, q = 1 - .5 * (i + 1) / n; c.g.prism(x, z, rect(w, d), y, H, col, 2, sd + i, { base: k, top: q, cc: CON }); solid(x, y, z, w * (k + q) / 2, H, d * (k + q) / 2); const A = W * k + .25, B = W * q + .25; for (const [sx, sz, ux, uz] of [[0, 1, 1, 0], [0, -1, 1, 0], [1, 0, 0, 1], [-1, 0, 0, 1]]) { const P = (s, m, Y) => [x + sx * m + ux * s * m, Y, z + sz * m + uz * s * m]; c.g.rod(P(-1, A, y), P(0, B, y + H), .75, WHITE, 7); c.g.rod(P(1, A, y), P(0, B, y + H), .75, WHITE, 7); c.g.rod(P(-1, A, y), P(-1, B, y + H), .8, WHITE, 7); c.g.rod(P(-1, B, y + H), P(1, B, y + H), .6, WHITE, 7); } y += H; }
     roof(c, x, z, w * .5, d * .5, y); c.d.rod([x, y, z], [x, y + 30, z], .5, WHITE, 7); return y; }
 };
-export const EVEN = [];                            // facade sign quads for the neon quarter
+export const EVEN = [], LOTS = [];                            // facade sign quads for the neon quarter
 function signs(c, x, z, w, d, y, h, n) { for (let i = 0; i < n; i++) { const s = R() * 4 | 0, nx = s === 2 ? 1 : s === 3 ? -1 : 0, nz = s === 0 ? 1 : s === 1 ? -1 : 0, W = nz ? w : d, blade = R() < .55, sw = blade ? 1.5 : r(6, W * .6), sh = blade ? r(8, 18) : r(4, 10), o = r(-W / 2 + sw / 2 + 1, W / 2 - sw / 2 - 1), Y = y + r(1, Math.max(2, Math.min(h, 46) - sh)), D = blade ? 1.4 : .25, ex = nz ? sw * (blade ? .25 : 1) : D * (blade ? 1 : 1), ez = nx ? sw * (blade ? .25 : 1) : D; c.g.box(x + nx * (w / 2 + D / 2 + .15) + (nz ? o : 0), Y, z + nz * (d / 2 + D / 2 + .15) + (nx ? o : 0), ex, sh, ez, [.1, .1, .1], 5, R() * 200 | 0); } }
 function block(c, i, j, ty) {
   const x = i * CELL, z = j * CELL, dc = Math.hypot(i, j), H = () => ty === 5 ? r(18, 46) : ty === 4 ? r(26, 95) : Math.min(185, lerp(150, 46, Math.min(1, dc / 4.6)) * r(.62, 1.25));
   const kinds = ty === 5 ? ['slab', 'brick', 'brick', 'slab'] : ty === 4 ? ['glass', 'brick', 'slab', 'deco', 'glass'] : dc < 2.9 ? ['glass', 'glass', 'round', 'twist', 'deco', 'truss'] : ['glass', 'deco', 'slab', 'brick', 'round'];
   const n = dc < 2 && R() < .45 ? 1 : R() < .5 ? 2 : 4; let lots = n === 1 ? [[0, 0, r(34, 42), r(34, 42)]] : n === 2 ? (R() < .5 ? [[-13.5, 0, 22, r(32, 46)], [13.5, 0, 22, r(32, 46)]] : [[0, -13.5, r(32, 46), 22], [0, 13.5, r(32, 46), 22]]) : [[-13, -13, 21, 21], [13, -13, 21, 21], [-13, 13, 21, 21], [13, 13, 21, 21]];
   if (n === 4 && ty !== 4 && R() < .5) { const [a, b] = lots.splice(R() * 4 | 0, 1)[0]; for (let q = 0; q < 6; q++) trees.push({ x: x + a + r(-9, 9), z: z + b + r(-9, 9), s: r(.8, 1.2) }); props.bench.push({ x: x + a, z: z + b, r: r(0, 6) }); }
-  for (const [a, b, w, d] of lots) { const h = n === 4 ? H() * .6 : H(), k = pick(kinds), top = TYPES[k](c, x + a, z + b, w, d, h); if (ty === 4) signs(c, x + a, z + b, w + 1, d + 1, 11, h, n === 4 ? 4 : 9); }
+  for (const [a, b, w, d] of lots) { const h = n === 4 ? H() * .6 : H(), k = pick(kinds), np = pads.length, nt = trees.length, top = TYPES[k](c, x + a, z + b, w, d, h); LOTS.push({ x: x + a, z: z + b, w, d, top, keep: pads.length > np || trees.length > nt }); if (ty === 4) signs(c, x + a, z + b, w + 1, d + 1, 11, h, n === 4 ? 4 : 9); }
 }
 const slab4 = (c, x, z, w, d) => { c.p.box(x, 3.7, z, w, .45, d, [1, 1, 1]); solid(x, 3.7, z, w, .45, d); };
 

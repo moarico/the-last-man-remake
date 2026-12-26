@@ -131,7 +131,7 @@ const DEPTH = `uniform sampler2D tDepth; uniform mat4 uIP,uP; uniform vec2 uPx; 
 const sm = (u, f, d) => new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, defines: d, depthTest: false, depthWrite: false });
 const cam = { uIP: { value: new T.Matrix4() }, uP: { value: new T.Matrix4() }, uPx: { value: new T.Vector2() }, tDepth: { value: null }, uCW: { value: new T.Matrix4() } };
 const aoM = n => sm({ ...cam }, `${DEPTH} void main(){ if(texture2D(tDepth,vUv).r>.99999){ gl_FragColor=vec4(1.); return; } vec3 p=vpos(vUv),n=vnor(vUv,p); float R=clamp(-p.z*.035,.35,3.2), o=0., r0=h(gl_FragCoord.xy)*6.283;
-  for(int i=0;i<N;i++){ float f=(float(i)+.5)/float(N), a=r0+float(i)*2.39996; vec3 s=vec3(cos(a),sin(a),0.)*sqrt(f); s=s-n*dot(s,n)+n*(.25+.6*f); vec3 q=p+s*R; vec4 c=uP*vec4(q,1.); vec2 u=c.xy/c.w*.5+.5; float z=vpos(u).z; float dz=z-q.z; o+=step(.02*R,dz)*smoothstep(R*2.2,R*.4,dz); }
+  for(int i=0;i<N;i++){ float f=(float(i)+.5)/float(N), a=r0+float(i)*2.39996; vec3 s=vec3(cos(a),sin(a),0.)*sqrt(f); s=s-n*dot(s,n)+n*(.25+.6*f); vec3 q=p+s*R; vec4 c=uP*vec4(q,1.); vec2 u=c.xy/c.w*.5+.5; float z=vpos(u).z; float dz=z-q.z; o+=step(.02*R,dz)*smoothstep(R*2.2,R*.4,dz)*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); }
   gl_FragColor=vec4(1.-o/float(N)); }`, { N: n });
 const mixM = (ao, ssr) => sm({ ...cam, ...G, tC: { value: null }, tA: { value: null } }, `${GLSL}\n${DEPTH} uniform sampler2D tC,tA; uniform mat4 uCW;
   void main(){ vec3 col=texture2D(tC,vUv).rgb; float dz=texture2D(tDepth,vUv).r;
