@@ -454,6 +454,29 @@ Tap, hold and direction work the same way on all three. Buttons can be changed. 
 - Loads the lair first, then the city while you suit up, so there is no long wait.
 - Saves by itself. Picks up where you left off.
 
+### 14.1 Which tool makes which part
+| Part | Tool | Checked? |
+|---|---|---|
+| The suits, machines, enemies, buildings | **Blender**, a professional 3D program | Yes. It ran here, made a picture and saved a 3D file |
+| The suit pictures you approve first | **Blender**, then the same suit inside the game | Yes. You see both, because the game version is the one that counts |
+| Shadows and wear painted into surfaces | **Blender** | Not tried yet |
+| Road, brick, metal, skies, props | **Poly Haven** and **ambientCG** | Yes. Both open, free to use |
+| Extra models, such as cars | **Sketchfab**, free-to-use ones only | I can search it. Downloading needs an account, so Blender is the backup |
+| The game itself | **three.js** | Yes. Newest version is 0.188 |
+| Drawing on screen | **WebGL 2** | Works on Mac, iPhone and Windows. Its newer replacement, WebGPU, isn't fully supported in every browser yet |
+| Things falling, breaking, being thrown | **Rapier**, a physics engine | It starts here. Not tried in the game yet |
+| How he moves | Made by hand in **Blender** | Not tried yet. Mixamo has ready-made moves but needs an account |
+| Sounds | **Freesound** and **OpenGameArt**, free-to-use ones only | Yes. Real servo motors, metal hits and explosions are there |
+| Cutting and layering sounds | **ffmpeg** | Yes |
+| Playing sound around you in the game | The browser's own 3D sound | Not tried yet |
+| Music | Free-to-use tracks, picked with you | Not chosen yet |
+| Xbox controller | The browser's own controller support | Needs you to try it on your real one |
+| Testing | A real browser that plays the game by itself | Yes, but with no graphics card, so it can't measure speed |
+| Saving the work | **GitHub** | Yes |
+| Where you play | Your private **Claude page** | Yes. At the end it could also go on **itch.io**, a site for games, if you want |
+
+**Freesound note:** without an account I only get its smaller preview files. If one sounds poor, a free account would get the full recording.
+
 ## 15. Build order
 You play each step and say yes before I start the next.
 
