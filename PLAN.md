@@ -1,6 +1,6 @@
 # Iron Man: the complete plan
 
-Everything is new. No code, city, lair, suit, weapon, sound or fight from the old game comes back. Only the 3D library (three.js) stays.
+This is a brand new game. It starts from an empty folder. Only the 3D library (three.js) is used, because every web 3D game needs one.
 Times and numbers marked * are my starting guesses. They get tuned by playing.
 
 ## 1. The game in one minute
@@ -8,86 +8,182 @@ You are Tony Stark. Five villains have each taken over a part of the city. There
 
 **Every few minutes you do this:** suit up → fly out → fight your way in → boss → bring the tech home → build something that changes how you fight.
 
-## 2. What was wrong, and what replaces it
-| You said | What replaces it |
-|---|---|
-| Trashy lasers | No thin beams as normal weapons. Heavy palm blasts, fists, throws, rockets |
-| Flying is off | Weight, lean, kick on take-off, hard landings (section 3) |
-| Sounds are off | Recorded sounds layered together, no computer beeps (section 10) |
-| Suits all do the same thing | Five suits with different moves, weapons and flying (section 5) |
-| Random drones once in a while | Built fights with a start, a middle and a boss (sections 6-8) |
-| Weapons are worse | Every weapon has its own job and breaks things (section 4) |
-| Suit-up is bad | You do it with your own hands, different for every suit (section 9) |
-| It's boring | Something to fight, grab, smash or find in every street |
+## 2. The rules this game lives by
+1. **Every suit is its own way of fighting.** If two suits share an attack, one of them is wrong.
+2. **Every attack does something to the enemy's body:** shoves, launches, pins, cuts, crushes, blinds or breaks. Nothing just takes away health.
+3. **Mixing attacks beats repeating one.** Always.
+4. **Every fight is built,** with a start, a turn and an end.
+5. **You do things, you don't watch them.** That includes the suit-up.
+6. **It has to look like a film** whenever you stop.
+7. **There is always something to do** on the street you are on.
 
 ## 3. Flying
 **Feel:** a heavy machine thrown through the sky, not a floating camera.
-- **Hover:** small corrections from hands and feet. Stop and he braces, palms down.
-- **Cruise:** body tips forward, arms back, leans hard into turns.
-- **Boost:** half a second of crouch and rising whine*, then a bang and a shove. The camera falls behind and catches up.
-- **Supersonic:** hold boost in open sky. Shock ring, sound drops away, then the boom. Low over streets, windows shake and litter flies.
-- **Dive:** pointing down builds speed. Pull out late and you keep it.
-- **Dodge:** a burst any way you push. Dodge at the last moment and time slows for a breath.
-- **Landing:** soft if slow. From high up: fist and knee, cracked road, everything near thrown back.
-- **Skimming walls and water:** fly along a building and your hand drags sparks. Fly low over water and it splits.
+- **Take-off:** the harder you press, the bigger the launch. Dust, a dent in the ground, and your stomach drops.
+- **Speed is something you build:** diving, kicking off walls and passing close to things makes you faster. Sharp stops spend it.
+- **Every attack uses your speed.** Hit something fast and it hurts more. This is how flying and fighting become one thing.
+- **Wall kick:** plant both feet on a building and launch off it in a new direction.
+- **Drift:** swing your legs round and slide sideways through the air while you keep facing the enemy.
+- **Thread the gap:** aim at a small hole, like a window or under a bridge, and he tucks in to fit.
+- **Air brake:** every flap opens and you stop hard, so whoever is chasing you flies past.
+- **Landing:** each suit has its own. Classic skids, War suit crashes, Stealth makes no sound, Nano melts into a run, Hulkbuster makes a crater.
 - **No overheating and no fuel.** Reviewers hated being forced down in Anthem.
 - **Help you don't notice:** the suit slides off walls instead of stopping dead, and the camera never goes inside a building.
 
-## 4. Fighting
-Shooting, punching and throwing flow into each other in the air or on the ground.
+## 4. The attacks
+### 4.1 How attacking works
+There are four attack buttons: **Strike, Blast, Grab, Guard.** What comes out depends on three things, so four buttons become a big set of moves that is easy to learn:
+- **How you press:** tap, hold, or let go at the right moment.
+- **What you are doing:** standing, hovering, boosting, diving or landing.
+- **Where you push:** towards the enemy, away, up or down.
 
-| Move | What it does |
-|---|---|
-| Repulsor tap | Heavy palm shot, left hand then right |
-| Repulsor hold | Charged blast that throws a big enemy across the street |
-| Punch combo | Four hits. The last one launches them |
-| Tackle | Boost into someone and carry them. Let go into a wall, the ground or another enemy |
-| Grab and throw | Enemies, cars, signs, a rocket fired at you |
-| Tear off | On a stunned machine, rip off its gun or armour and use it once |
-| Counter | Block just before a hit and it goes back at them |
-| Shoulder rockets | Panels open, pods rise, mark up to six, fire |
-| Unibeam | Fills when you fight well. Plant your feet, chest opens, the whole street lights up |
+**The chain:** open them up → launch them → keep them in the air → slam them into something. Any attack can flow into any other if you time it.
 
-**What makes a hit feel good**
-- The game freezes for a tiny moment: none on small hits, about 0.05 s on medium, 0.10-0.15 s on huge ones.
-- Camera shake grows with the hit and dies fast. There is a slider to turn it down.
-- Every enemy is built from parts. Parts dent, spark, hang off and fly away where you hit them.
-- Each hit has a deep thump, a metal crack and debris landing afterwards.
-- Your next button press during a freeze is remembered, so it never feels stuck.
+**Flow:** each *different* attack raises your Flow. Repeating the same one lowers it. High Flow makes the suit louder, brighter and faster, opens bigger endings and charges your Super. Mashing one button is the weakest way to play.
 
-**You can lose.** Your armour breaks in places you can see: plates gone, sparks, screen cracking. Armour comes back by fighting well, not by hiding.
+**The world is a weapon:** throw them through a shop window, into power lines, under a train, into each other. Every street has things to use.
+
+### 4.2 Classic: the brawler with jets
+Fights like a boxer whose fists, elbows and boots are rockets. Repulsors are **force**, not bullets: they shove, launch and stop things.
+
+| Attack | How | What happens |
+|---|---|---|
+| Palm Boxing | Strike, Strike, Strike | Punches with a palm blast at the moment of contact. Each one shoves them back a step |
+| Rocket Elbow | Hold Strike | The elbow jet fires and swings a huge hook that spins them round |
+| Skyhook | Strike + up | Knee jet uppercut. You go up with them |
+| Spike | Strike + down in the air | Two-fisted smash straight into the road |
+| Jet Sweep | Strike while turning in a boost | A spinning kick with the boot flame cutting a circle |
+| Shove | Tap Blast | A short wall of force. Knocks small ones flat, turns rockets around |
+| Thunderclap | Hold Blast | Both palms together. A ring of force blows out every window near you |
+| Bank Shot | Blast at a wall or metal | The blast bounces and hits them from behind |
+| Skyfall | Grab, then fly up | Carry them up, let go, and beat them to the ground |
+| Hot Palm | Guard just in time | Catch the fist in your palm, then fire |
+
+**Super, Heart Shot:** the chest opens. You choose how to spend it: **tap** for one point-blank blast that goes through everything, **hold** to sweep it across the street, or **up** to lift every enemy off the ground.
+
+### 4.3 War suit: the walking tank
+Slow. You control the ground and decide where enemies are allowed to stand.
+
+| Attack | How | What happens |
+|---|---|---|
+| Barrel Swing | Strike | Uses the gun itself as a club |
+| Stake Driver | Hold Strike | A steel spike fires from the forearm and pins them to a wall |
+| Shell Storm | Hold Blast | The big gun spins up, chews through cover and pushes you backwards |
+| Airburst | Tap Blast at flyers | A shell that explodes beside them and rains metal |
+| Paint the Sky | Hold Blast + drag across targets | Draw a line with your eyes. Rockets follow the exact line you drew |
+| Drop Mortar | Blast + away | Lobs a shell over a building onto whoever is hiding |
+| Kickback | Blast + down | Fires at the ground and throws the whole suit up and over |
+| Steam Vent | Strike when hot | Dumps scalding steam all round you and blinds them |
+| Leave a Gun | Grab on nothing | Takes the shoulder gun off and plants it. It fights beside you |
+| Lockdown | Hold Guard | Legs clamp to the road, plates fold forward, nothing moves you |
+
+**Super, Broadside:** every hatch on the suit opens at once and you walk forward through it.
+
+### 4.4 Stealth: the hunter
+Weak in a straight fight. Wins before they know it started.
+
+| Attack | How | What happens |
+|---|---|---|
+| Blade Rush | Strike | A dash right **through** them. The cut opens a moment later |
+| Crossing Cut | Strike again from the other side | Doubles the damage of the first cut |
+| Drop Kill | Strike from above, unseen | Falls silently and ends one enemy |
+| Needle | Tap Blast | A silent dart that shorts out one part: gun, jet or eyes |
+| Tripwire | Blast between two walls | A thin wire that catches anything flying through |
+| Second Me | Grab on nothing | Leaves a moving copy of you. They shoot at it |
+| Turn Them | Grab from behind | Take over a machine for a few seconds and use its gun |
+| Hush | Hold Blast | A pulse that kills all sound, lights and radios nearby |
+| Slip | Guard just in time | Bend out of the way and appear behind them |
+| Vanish | Hold Guard | Disappear until you hit someone |
+
+**Super, Blackout:** the street goes dark. You mark targets one after another, then every one falls at the same moment.
+
+### 4.5 Nano: the shape-changer
+The hands become whatever the **direction** you push says. It is about flowing from one shape to the next.
+
+| Shape | How | What happens |
+|---|---|---|
+| Hammer | Strike + towards | Crushes armour and guards |
+| Long Blade | Strike + sideways | A wide cut through a whole group |
+| Spear | Strike + up | Stabs, then stretches and lifts them |
+| Anchor | Strike + down | Feet lock into the ground and spikes come up around you |
+| Whip Hook | Grab | Shoots out, sticks and pulls them to you, or you to them |
+| Fan | Tap Blast | Fingers split into ten small barrels |
+| Lens | Hold Blast | Pieces float off, circle the enemy and fire inwards |
+| Throwing Shield | Guard, then Strike | Block with it, then throw it. It bounces and comes back |
+| Cage | Grab + hold | Metal flows over an enemy and locks it still |
+| Fuse | Change shape at the moment of a hit | Both shapes hit together |
+
+Every shape is made from the suit's own metal. Use too much and you can see your armour get thin.
+
+**Super, Everything:** all the shapes at once, one after another, ending in a blade as long as a bus.
+
+### 4.6 Hulkbuster: the wrecking ball
+Very few moves. Each one changes the street.
+
+| Attack | How | What happens |
+|---|---|---|
+| Door Knocker | Strike | One slow punch that sends a tank walker down the road |
+| Jackhammer | Hold Strike | Grab them with one hand, and the other fist pounds until you let go |
+| Rip the Road | Blast | Tears up a slab of street and throws it |
+| Car Gloves | Grab a car | Wears it as a fist until it falls apart |
+| Meteor | Strike in a leap | Lands on them. The road becomes a crater |
+| Bear Trap | Grab a giant | A wrestling hold. You steer it into buildings |
+| Lost Arm | Blast + away | Fires its own broken arm like a rocket |
+| Bulldoze | Boost | Runs through walls and keeps going |
+| Shrug | Guard just in time | Takes the hit, doesn't move, hits back harder |
+
+**Super, New Parts:** calls spare parts from orbit. They land **on** the enemies first, then fly up and lock onto you.
+
+### 4.7 Gadgets
+You carry two, picked before you leave. They are not tied to one suit:
+**Flares** (blind them, fool rockets), **Magnet Mine** (pulls metal enemies into a ball), **Foam** (sticks feet and wheels to the road), **Freeze** (frozen parts snap off), **Overload** (makes one machine explode when it dies), **Hard Light Wall** (a wall you can also throw people into).
+
+### 4.8 Endings
+When an enemy is about to break you can end it. The ending depends on the suit, the enemy and **what is next to you**: a wall, a car, water, a rooftop edge, open sky. Short, about a second*, and you can skip it.
+
+### 4.9 Why it should feel good
+- The game freezes for a tiny moment on contact: none on small hits, about 0.05 s on medium, 0.10-0.15 s on huge ones.
+- The enemy's body reacts to **where** you hit: legs fold, arms come off, heads snap round.
+- Camera shake grows with the hit and dies fast. A slider turns it down.
+- What you press during a freeze is remembered, so it never feels stuck.
+- Every attack has its own sound, pose, light and mark left on the world.
+- **You can lose.** Armour breaks in places you can see, and comes back by fighting well, not by hiding.
+- **Practice room:** try every attack on every enemy, with the moves shown on screen.
+
+**The test for each attack:** does it look different, sound different, and do a job no other attack does? If not, it is cut.
 
 ## 5. The suits
-All suits are free. The Hulkbuster is hidden, and finding it is a moment.
+All five are free from the start. You can swap in the middle of a fight: the new suit arrives and takes the old one's place.
 
-| Suit | Flies like | Fights with | Special move | Weak at |
+| Suit | You are | Flies like | Strong at | Weak at |
 |---|---|---|---|---|
-| **Classic** | Balanced | Palms, fists, tackle | Unibeam | Nothing, but no extremes |
-| **War suit** | Slow, steady, stays level while shooting | Spinning minigun, shoulder cannon, rocket swarm | Opens every weapon at once | Slow to dodge |
-| **Stealth** | Fastest, silent, sharp turns | Arm blades, sticky charges, grabs from behind | Goes invisible | Breaks quickly |
-| **Nano** | Smooth, grows wings | Hands become a hammer, sword, shield or cannon | Shapes chain into one long combo | Shapes use up nano that must refill |
-| **Hulkbuster** | Can't fly far. Leaps and slams | Giant fists, uses cars as weapons | Piston fist: grab and pound | Big target. New arms drop from the sky when one breaks |
+| **Classic** | The brawler | Quick and balanced | Launching and air fights | No armour to hide behind |
+| **War suit** | The tank | Slow, level, steady | Crowds and holding ground | Anything fast behind it |
+| **Stealth** | The hunter | Fastest, silent | Single targets, snipers | A straight fight |
+| **Nano** | The shape-changer | Smooth, grows wings | Changing its answer mid-fight | Thin armour when it overuses metal |
+| **Hulkbuster** | The wrecking ball | Can't fly, leaps | Giants | Small fast things |
 
-Each also has its own walk, landing, screen colours, voice lines, sounds and way of finishing an enemy.
+Each has its own walk, landing, helmet screen, voice lines and sounds.
 
-**Building:** boss tech changes how a move works, not "+5% damage". Examples: rockets that split, a tackle that explodes, a counter that shocks everyone near. A suit only has room for so much, so you choose.
+**Building:** boss tech changes what an attack *does*, never "+5% damage". Examples: Thunderclap also freezes, the Tripwire carries lightning, Car Gloves explode when they break. A suit only has room for so much, so you choose.
 
 ## 6. Enemies
-Each one needs a different answer. That is what makes a mix of them fun.
+Each one asks a different question. Every suit has an answer, and it is never the same answer.
 
-| Enemy | What it does | Its warning | How you beat it |
+| Enemy | What it does | Its warning | What works |
 |---|---|---|---|
-| Swarm | Many small ones in a cloud | They bunch up and glow | One charged blast or rockets |
-| Trooper | Rifle, takes cover | Gun lights up | Anything. Good to throw |
-| Shield | Blocks all shots from the front | Shield slams down | Punch, slam or get behind |
-| Jet hunter | Chases you in the air | Engine flares before it rams | Dodge, then grab its back |
-| Sniper | One huge shot from a roof | Bright line and rising hum | Close in fast, or counter it |
-| Bomber | Drops on streets and people | Bay doors open | Tear the bombs out and throw them |
-| Tank walker | Stomps, cannon, too tough to shoot | Leg lifts, cannon glows | Tear a plate off, hit the core |
-| Rival armour | Dodges, blocks and flies like you | Copies your stance | Out-time it |
+| Swarm | Small ones that join into shapes | They bunch up and glow | Hit the whole group: Thunderclap, Airburst, Fan, Magnet Mine |
+| Trooper | Rifle, moves in pairs | Gun lights up | Anything. Great to throw |
+| Wall | Huge shield, protects others | Shield slams down | Crush it, pin it or slip behind |
+| Jet hunter | Chases you | Engine flares before it rams | Tripwire, Hot Palm, Whip Hook |
+| Sniper | One huge shot from far away | Bright line, rising hum | Bank Shot, Drop Mortar, Drop Kill |
+| Bomber | Drops on streets and people | Doors open | Turn the bombs around with Shove, or catch them |
+| Walker | Stomps, too heavy to launch | Leg lifts, cannon glows | Take the legs first. Hulkbuster just hits it |
+| Leech | Sticks to you and steals power | Clicking sound | Slam your back into a wall, Steam Vent |
+| Rival armour | Fights and flies like you | Copies your stance | Mix your attacks. It learns the ones you repeat |
 
 **Fair-fight rules**
-- Every attack has a warning you can see and hear before it lands: about 0.4 s for small ones, 0.8-1.2 s for big ones*.
+- Every attack has a warning you can see and hear: about 0.4 s for small ones, 0.8-1.2 s for big ones*.
 - Warning times never change in the middle of a fight, because players learn them.
 - Only about three attack at once*. The rest move, taunt and take position.
 - Enemies you can't see make a sound and show an arrow before they fire.
@@ -104,40 +200,34 @@ Same five steps, different every time:
 Fights never drip one drone at a time, and between fights the streets have small things to find and stop.
 
 ## 8. The bosses
-Each boss has three stages with **new moves**, not just more health. New moves are shown safely once before they can hurt you. After each win: a big ending, the area freed, new tech.
+Each has three stages with **new moves**, not just more health. New moves are shown safely once before they can hurt you. After each win: a big ending, the area freed, new tech.
 
-1. **Iron Monger, the harbour.** Three times your size. *Stage 1:* he throws containers, you throw them back. *Stage 2:* tear off his gun arm. *Stage 3:* he takes off holding you, and you fight on the way up until he freezes and falls.
-   *Tests:* grab, throw, tear off.
-2. **Whiplash, the race track.** A duel on the ground with electric whips. *Stage 1:* counter the whips. *Stage 2:* he cuts race cars in half as they pass. *Stage 3:* both whips, lights out, you only see them glow.
-   *Tests:* counter and dodge.
-3. **Crimson Dynamo, the power station.** Lightning. *Stage 1:* he charges from towers, so you break them. *Stage 2:* the floor is live, so you stay in the air. *Stage 3:* he pulls you in and you overload him with your unibeam.
-   *Tests:* flying while fighting.
-4. **The Flying Fortress, above the clouds.** *Stage 1:* take out its guns from outside. *Stage 2:* fly in through the engine and fight inside. *Stage 3:* it is falling on the city, and you push it into the sea.
-   *Tests:* boost, dive, tackle.
-5. **The rampage, downtown.** An unstoppable giant. No normal suit works, and that is where the Hulkbuster comes in. Buildings come down around you.
-   *Tests:* Hulkbuster.
-6. **Last: Ultron, in your own lair.** He takes over your suits and sends them at you, one of each kind. You run between suits, switching as they break.
-   *Tests:* everything.
+1. **Iron Monger, the harbour.** Three times your size. *Stage 1:* too heavy to launch, so you use cranes and containers on him. *Stage 2:* his armour splits and you take him apart piece by piece. *Stage 3:* he drags you into the sky until his joints freeze, and you break them.
+2. **Whiplash, the race track.** A duel on foot. *Stage 1:* his whips wrap around whatever you guard with. *Stage 2:* he cuts race cars in half as they pass, and you use the pieces. *Stage 3:* lights out, only the whips glow.
+3. **Crimson Dynamo, the power station.** *Stage 1:* he drinks power from the towers, so you turn them against him. *Stage 2:* the floor is live, so everything happens in the air. *Stage 3:* he feeds on your power too, so you must win without your Super.
+4. **The Flying Fortress, above the clouds.** *Stage 1:* fight across the outside in the wind. *Stage 2:* tear through it from room to room. *Stage 3:* it is going down, and you choose where.
+5. **The Rampage, downtown.** A living giant that only the Hulkbuster can hold. A wrestling match through the whole district.
+6. **Last: Ultron, in your own tower.** He wears your suits and uses **your** attacks, starting with the ones you used most. You swap suits as he breaks them.
 
 ## 9. The suit-up
 The most important part of the game. The first thing you see is this, not a menu. No face is ever shown.
 
-**You do it, you don't watch it.** Each piece comes to you and you press as it meets you. Good timing: a harder clunk, brighter sparks, the next piece comes faster. Miss: the piece bounces, the machine tries again and it still works. A perfect one starts you with a full unibeam. After the first time you can hold a button for the short version.
+**You do it, you don't watch it.** Each piece comes to you and you press as it meets you. Good timing: a harder clunk, brighter sparks, the next piece comes faster. Miss: the piece glances off, comes round again and still works. A perfect one starts you with your Super ready. After the first time you can hold a button for the short version.
 
-**Every piece goes through six beats:** the machine moves → the piece opens → it closes on you → bolts turn → a light runs through it → you move that part to test it.
+**You never stand still.** You walk, fall, fight or drive while the suit builds around you.
 
-**Order for Classic:** step on the platform, floor opens → boots, and the floor shakes as you stamp → shins and thighs → waist → back and chest, the reactor lights → upper arms, forearms → gloves, you flex each finger → shoulders → helmet comes down, faceplate shuts → black, silence, one breath → eyes light, screen wakes up → you walk out as the wall opens on the city.
+**Every piece goes through six beats:** it finds you → opens → closes on you → locks → a light runs through it → you move that part and it answers.
 
-| Suit | Its own version |
+| Suit | Its suit-up |
 |---|---|
-| Classic | Robot arms and the platform, in the lair |
-| War suit | A weapons rack: guns are loaded and locked onto you one by one |
-| Stealth | A case that unfolds up your arm and over you |
-| Nano | Tap the chest and it flows over you like liquid metal. You guide where it goes |
-| Falling | Jump off the tower. Pieces chase you down and you steer to catch them |
-| Hulkbuster | Called from orbit. Huge parts slam down around the suit you already wear |
+| Classic, **The Walk** | You walk down a long dark hall towards a wall of daylight. With every step the walls and floor hand you a piece: boot on the first step, shin on the next. You never slow down. The helmet shuts as the last door opens, it goes black, one breath, the eyes light, and your next step is off the edge |
+| War suit, **Loaded** | You stand in the back of a cargo plane. Crates burst open and the guns slide down rails and slam onto you as the ramp drops |
+| Stealth, **The Case** | You are in normal clothes in a crowd. The case in your hand unfolds up your arm and over you, and before it finishes you are gone |
+| Nano, **One Touch** | Tap your chest in the middle of a fight. It pours over you, and you pull it to where the next hit is coming |
+| Any suit, **The Fall** | Jump with nothing on. The pieces chase you down and you steer to meet them before the ground |
+| Hulkbuster, **Orbit** | You call it. Burning parts crash down around you and you climb in while they close |
 
-Taking the suit off gets its own scene too: damaged pieces are pulled off, smoking.
+Taking the suit off gets its own scene too: bent pieces have to be forced open, still smoking.
 
 ## 10. Sound
 - **Real recordings first.** I checked and there are free-to-use packs of metal hits, clangs, explosions and engine rumbles. Motor and servo sounds are harder to find, so I will search a second library and build them from real tools and motors.
@@ -149,12 +239,12 @@ Taking the suit off gets its own scene too: damaged pieces are pulled off, smoki
 - A voice in your helmet that says short useful things and never repeats itself in a row.
 
 ## 11. The places
-- **The city:** smaller than before, with far more in it. Harbour, race track, power station, downtown and park, with your tower in the middle. Real buildings with rooms you can crash through.
-- **Things break properly:** glass first, then walls, then floors, then the building leans and falls. The rubble stays.
-- **People:** they run, film you, wave, get trapped. Saving them fills your unibeam.
-- **Your lair:** under the cliff house, looking over the sea. Suits in the wall, a workbench where you build, the cars, a test range to try every weapon, and trophies from every boss.
-- **Secrets everywhere:** the Hulkbuster, old suits, hidden rooms, jokes, things that react when you shoot, touch or fly past them.
-- **Sky:** clear air with only a light haze, strong clouds and sun rays. Day, sunset, night and storm.
+- **The city:** harbour, race track, power station, downtown and park, with your tower in the middle. Packed tight, with rooms you can crash through.
+- **Things break properly:** glass first, then walls, then floors, then the whole thing leans. What falls stays there.
+- **People:** they run, film you, wave, get trapped. Saving them raises your Flow.
+- **Your lair, the top of the tower:** three open floors wrapped in glass, high over the city. A launch hall, a workshop where you take suits apart, a practice room, and a balcony where you see which areas are burning.
+- **Secrets everywhere:** hidden rooms, old Stark labs under the streets, jokes, strange machines, and things that react when you hit, touch or fly past them.
+- **Sky:** clear, with only a light haze, strong clouds and sun rays. Morning, midday, sunset, night and storm.
 
 ## 12. How it looks
 **The one rule:** any moment you stop, it should look like a still from a film. Realistic, never blocky, never toy-like.
@@ -175,17 +265,17 @@ It is on screen the whole game, so it gets the most work.
 - Dents, dust, smudges and fine scratches **break up the reflections**. The film crew said this is what made close-ups believable.
 - Small things you only see close: serial numbers, warning marks, screw heads, weld lines.
 
-**It reflects the real place he is in:** sky above, street below, fire beside him, neon at night, water when he skims it.
+**It reflects the real place he is in:** sky above, street below, fire beside him, neon at night.
 
 **It moves like a machine**
 - Flaps on the back, calves and forearms open and tilt with every turn.
 - Plates slide over each other when he bends. Nothing stretches like rubber.
-- Boots and palms open before they fire. Shoulders split for rockets. The chest opens for the unibeam.
+- Every weapon unfolds from inside the suit before it is used, and folds away after.
 - Small pieces keep moving for a moment after he stops.
 
 **It tells you what just happened to it**
 - Hit: paint chips, dents, scorch marks, bullet scars, cracks, then plates gone with sparks and the inside showing.
-- Weather: rain beads and runs back along the plates in flight. Water drips off after the sea. Frost builds up high in the sky and cracks off as you drop.
+- Weather: rain beads and runs back along the plates in flight. Frost builds up high in the sky and cracks off as you drop.
 - Fire leaves soot. Landing leaves dust on the knees.
 - It all stays until you go home, where the machines repair it in front of you.
 
@@ -235,11 +325,13 @@ Each boss gets the light that makes that fight look best.
 ### 12.5 Powers and explosions
 Every effect has **three parts: a warning, the hit, and the fade.** The parts fade at different times, never all at once.
 
-- **Repulsor:** air pulls in to the palm, a white-blue ring snaps out, hot air ripples, dust jumps off the ground. It is a blast, not a line.
-- **Unibeam:** the chest opens, the picture darkens around you, then thick white light that melts a glowing line into what it hits.
-- **Rockets:** curling smoke trails that stay in the air and drift.
+- **Classic force:** air bends and dust jumps, then a ring snaps out. You see what it pushes more than the blast itself.
+- **Heart Shot:** the picture darkens around you, then thick white light that leaves a melted, glowing edge.
+- **War suit:** muzzle flashes that light the whole street, hot shells bouncing, smoke that hangs.
+- **Stealth:** almost nothing. A bent shape in the air, a thin flash, then the cut opens.
+- **Nano:** liquid metal that ripples, hardens and shines on impact.
+- **Hulkbuster:** dust, cracks, flying road, steam.
 - **Boosters:** a white core, blue around it, shimmer behind. They get longer and tighter as you speed up.
-- **Punches:** sparks, a ripple through the metal, broken parts.
 
 **Explosions depend on what blows up**
 | What | How it looks |
@@ -270,27 +362,27 @@ The film's designer talked to a real pilot and learned to show what matters now 
 - Menus are never a flat page. You choose suits by walking up to them, and build at a hologram table you can spin and pull apart.
 
 ### 12.8 The lair
-- Bare rock, wet concrete, glass over the sea, warm lamps against cold blue light.
-- Polished floor that mirrors the suits. Tools, cables, coffee cups, half-built parts, sketches.
-- Robot arms with hoses and warning lights that turn to look at you.
-- Suits stand in lit glass bays, with the damage they came home with.
+- Dark steel, warm wood and glass, with clouds drifting past outside. At night the city lights are the floor lights.
+- The workshop is messy: tools, cables, coffee cups, half-built parts, sketches on the glass.
+- Suits hang open in pieces, so you see how each one is made, with the damage they came home with.
+- From the balcony you see the real city: smoke where there is trouble, lights where you have won.
 - It grows. Boss trophies, new machines and new rooms appear as you win.
 
 ### 12.9 Fifteen moments made to make you say wow
-1. The faceplate shuts, it goes black, and the eyes light.
-2. The wall opens and you drop off the cliff towards the sea.
-3. Water rips open under you and stands up on both sides.
-4. Your reflection flies beside you in a glass tower.
-5. The unibeam lights a whole dark street.
-6. You go through a building: glass, office, glass, sky.
-7. A tower leans, and you fly under it as it falls.
-8. You break the sound barrier through a cloud and leave a hole.
-9. Lightning hits you and runs over the armour.
-10. Rockets rise from your shoulders and fan out into the sunset.
-11. Hulkbuster parts come down burning like meteors.
-12. You catch a falling bus, and your boots tear up the road.
-13. Suit pieces chase you as you fall.
-14. Your own suits light their eyes, one by one, and turn on you.
+1. The last piece shuts, it goes black, the eyes light, and your next step is off the edge.
+2. A Thunderclap blows out every window on the street, floor by floor.
+3. You go through a building: glass, office, glass, sky.
+4. Your reflection fights beside you in a glass tower.
+5. You catch a punch in your palm and everything stops for a breath.
+6. The rockets fly the exact line you drew in the sky.
+7. Blackout: silence, then a whole street of machines falls at once.
+8. The Nano blade grows as long as a bus.
+9. The Hulkbuster wears a car as a fist.
+10. Burning suit parts land on your enemies first, then on you.
+11. You break the sound barrier through a cloud and leave a hole.
+12. Lightning hits you and runs over the armour.
+13. The Fortress goes down through the clouds with you still inside.
+14. Ultron beats you with your own favourite move.
 15. A freed part of the city turns its lights back on, street by street.
 
 ### 12.10 How I make sure it really looks good
@@ -307,16 +399,16 @@ The film's designer talked to a real pilot and learned to show what matters now 
 | Move / look | WASD / mouse | Left / right stick | Left thumb / right thumb |
 | Up / down | Space / Ctrl | A / B | Slide on the right edge |
 | Boost | Shift | Left stick click | Push left thumb past the edge |
-| Repulsor | Left click | RT | Big button |
-| Block and counter | Right click | LT | Button |
-| Punch | F | X | Button |
-| Grab, throw, tear off | E | Y | Same button, changes when you can grab |
+| **Strike** | Left click | X | Big button |
+| **Blast** | Right click | RT | Big button |
+| **Grab** | E | Y | Button |
+| **Guard** | Q | LT | Button |
 | Dodge | Alt | RB | Swipe |
-| Rockets | Q | LB | Button |
-| Unibeam | R | LB + RB | Glows when ready |
-| Suit special | C | Right stick click | Button |
+| Gadgets | 1 and 2 | LB + X, LB + Y | Two small buttons |
+| Super | R | LB + RT | Glows when ready |
+| Swap suit | Tab | D-pad | Hold the suit picture |
 
-Buttons can be changed. The controller shakes on hits. Phones get stronger aim help. The first fight teaches each move when you need it, without pages of text.
+Tap, hold and direction work the same way on all three. Buttons can be changed. The controller shakes on hits. Phones get stronger aim help. The first fight teaches each move when you need it, without pages of text.
 
 ## 14. Running well
 - Goal: 60 frames a second on your Mac and 30 or more on your phone. It lowers detail by itself before it ever stutters.
@@ -329,10 +421,10 @@ You play each step and say yes before I start the next.
 | Step | What you get | It passes when |
 |---|---|---|
 | 0. Pictures | Stills of the Classic suit, far to very close, then of one finished street | You like how it looks |
-| 1. Feel | One detailed street. Classic suit, flying, punching, repulsors, three enemies, one full fight | You want to do the fight again |
-| 2. Suit-up | The Classic suit-up, and the first version of the lair | You say wow |
+| 1. Feel | One detailed street. Classic suit with **all** its attacks, flying, three enemies, one full fight | You want to do the fight again |
+| 2. Suit-up | The Walk, and the first version of the tower | You say wow |
 | 3. First boss | Harbour and Iron Monger, start to end | It feels like a real boss |
-| 4. Suits | War suit, Stealth, Nano and Hulkbuster, each with its own suit-up | You can tell them apart with your eyes shut |
+| 4. Suits | War suit, Stealth, Nano and Hulkbuster, each with its own attacks and suit-up | You can tell them apart with your eyes shut |
 | 5. The city | All areas, all enemies, everything breaks | No dead streets |
 | 6. All bosses | The other five | Each one feels different |
 | 7. Finish | Secrets, music, voice, tuning, phone and controller | You can't find anything horrible |
@@ -348,7 +440,9 @@ You play each step and say yes before I start the next.
 - Same enemies, empty areas, no challenge: [Iron Man 2 reviews](https://en.wikipedia.org/wiki/Iron_Man_2_(video_game)).
 - Slams, grabs, limited suit space: [EA's Iron Man preview](https://www.gamescreed.com/news/ea-iron-man-gameplay-reveal).
 - A real city, very different suits, a villain that matters: [a fan wishlist](https://www.onlycomicuniverse.com/eas-iron-man-game-wishlist-top-10/).
-- Grab and throw, ground slam, hero landing, unibeam: [a GTA 5 Iron Man mod](https://www.gta5-mods.com/scripts/ironman-by-tamed-mods).
+- Weapons from the films and comics: [Mark 50](https://ironman.fandom.com/wiki/Mark_50), [Mark 85](https://ironman.fandom.com/wiki/Mark_85), [film armours](https://en.wikipedia.org/wiki/Iron_Man%27s_armor_(Marvel_Cinematic_Universe)) and [comic armours](https://en.wikipedia.org/wiki/Iron_Man%27s_armor).
+- Launching, air fights and swapping mid-combo: [Bayonetta review](https://tiltingatpixels.com/post/Bayonetta/) and [weapon switching in action games](https://www.gamedeveloper.com/design/weapon-switching---quality-or-quantity-).
+- His attacks in other games: [Marvel's Avengers](https://game8.co/games/Marvels-Avengers/archives/296682) and [Marvel Rivals](https://www.thegamer.com/marvel-rivals-iron-man-hero-abilities-overview-guide/).
 - Which suit-ups people love and why: [Game Rant's ranking](https://gamerant.com/mcu-best-iron-man-suit-up-scenes-ranked/).
 - Warnings before attacks: [Mike Stout](http://www.chaoticstupid.com/enemy-attacks-and-telegraphing/). Boss structure: [Mike Stout](https://www.gamedeveloper.com/design/boss-battle-design-and-structure), [Hero Concept](https://heroconcept.com/mayhem-brawler-developer-diary-5-boss-design/), [Choost Games](https://choostgames.com/blog/what-makes-a-good-boss-fight/).
 - Metal, paint and wear on the film armour: [CGW](https://www.cgw.com/Publications/CGW/2008/Volume-31-Issue-5-May-2008-/Power-Suits.aspx) and [Filmofilia](https://www.filmofilia.com/iron-man-paint-digital-armor-231116/).
