@@ -8,3 +8,6 @@ export const lock = { target: null, list: [] };
 let bT, sT; export const banner = (t, ms = 2400, sub = '') => { const e = $('banner'); e.textContent = t; if (sub) { const q = document.createElement('small'); q.textContent = sub; e.append(q); } e.style.opacity = 1; clearTimeout(bT); bT = setTimeout(() => e.style.opacity = 0, ms); };
 export const say = (t, ms) => { const e = $('sub'); e.textContent = t; e.style.opacity = t ? 1 : 0; clearTimeout(sT); sT = setTimeout(() => e.style.opacity = 0, ms || 2600 + t.length * 45); };
 export const queue = []; let qT = 1; export const jarvis = (...l) => { queue.push(...l); }; export const talk = dt => { qT -= dt; if (qT <= 0 && queue.length) { const l = queue.shift(); say(l); qT = 2.2 + l.length * .045; } };
+
+/* The button to name in a prompt: whichever thing you last touched. */
+export const press = w => (matchMedia('(pointer:coarse)').matches && !S.pad ? 'Tap Use to ' : S.pad ? 'Press Y to ' : 'Press Q to ') + w;

@@ -12,7 +12,7 @@ It works with keyboard and mouse, touch, or a gamepad. The controls are listed o
 
 ## How it plays
 
-- **Lair:** walk around as the pilot, build suits in the display cases, upgrade at the hologram table, step onto the platform to suit up.
+- **Lair:** walk around in the armour, build suits in the display cases, upgrade at the hologram table, step onto the platform to launch.
 - **City:** attacks come in waves and keep getting harder. Destroyed machines drop tech. The longer you stay out, the more it is worth, but you lose half of it if you go down.
 - **Destruction:** walls can be blown open and buildings can collapse. Losing buildings hurts the city.
 - **Secrets:** eight caches in the city, and something large in the lair.
