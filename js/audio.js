@@ -71,6 +71,7 @@ export const Snd = {
   sonic() { for (const e of [0, .085]) { nz({ d: .09, a: 7000, b: 900, v: 1, type: 'lowpass', del: e, dr: 3, wet: .9 }); os({ a: 95, b: 24, d: 1, v: .9, del: e, dr: 2, wet: .4 }); } nz({ d: 2.4, a: 900, b: 50, v: .6, type: 'lowpass', del: .1, src: BN, wet: .9 }); },
   dodge() { nz({ d: .34, a: 900, b: 4200, v: .42, q: 1.1, at: .05, wet: .3, p: rnd(-.5, .5) }); os({ a: 210, b: 55, d: .3, v: .45, dr: 2 }); nz({ d: .05, a: 5000, b: 3000, v: .3, type: 'highpass' }); },
   kick() { this.dodge(); os({ type: 'sawtooth', a: 300, b: 700, d: .3, v: .05, lp: 2400 }); },
+  skim(k = 1) { nz({ d: .34, a: 5600, b: 1500, v: .2 * k, type: 'highpass' }); nz({ d: .42, a: 1500, b: 240, v: .34 * k, type: 'lowpass', wet: .2 }); },
   splash() { nz({ d: .9, a: 3800, b: 260, v: .7, type: 'lowpass', wet: .4 }); nz({ d: 1.3, a: 5200, b: 2400, v: .15, type: 'highpass', at: .12 }); os({ a: 110, b: 36, d: .4, v: .5 }); },
 
   /* ---------- weapons ---------- */
