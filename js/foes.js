@@ -73,7 +73,7 @@ export const war = { onWall() {}, target: V(), vel: V(), alive: true, onKill() {
 const a = V(), b = V(), c = V();
 export function hurt(f, dmg, from) {
   if (f.dead) return; if (f.kind === 'warden' && f.rise > 0) return; f.hp -= dmg; f.alert = 12; f.hitT = .12; for (const o of foes) if (o !== f && o.p.distanceTo(f.p) < 45) o.alert = Math.max(o.alert, 7);
-  if (f.hp <= 0) { f.dead = true; const big = f.kind === 'heavy' || f.kind === 'bomber' ? 2.4 : f.kind === 'bomb' ? 1.7 : f.kind === 'warden' ? 5 : 1; F.explode(f.p, big); scene.remove(f.g); foes.splice(foes.indexOf(f), 1);
+  if (f.hp <= 0) { f.dead = true; const big = f.kind === 'heavy' || f.kind === 'bomber' ? 2.4 : f.kind === 'bomb' ? 1.7 : f.kind === 'warden' ? 3 : 1; F.explode(f.p.clone(), big); if (f.kind === 'warden') fallen.push({ f, t: 0, n: .25, r: 0 }); else if (f.kind === 'bomb' || f.kind === 'target') scene.remove(f.g); else if (STAND[f.kind]) F.wreck(f.g, F.ZERO, { stand: STAND[f.kind], s: f.K.r * .7, bang: f.kind === 'heavy' ? 1.6 : .7, life: 8 }); else F.wreck(f.g, b.copy(f.v).multiplyScalar(.8).setY(f.v.y * .5 + 4), { s: f.K.r * .55, bang: f.kind === 'bomber' ? 2.2 : .8 }); foes.splice(foes.indexOf(f), 1);
     if (f.kind === 'bomb') blast(f.p, 13, 130); if (f.kind !== 'warden' && f.kind !== 'target' && f.kind !== 'bomb') { const n = f.kind === 'heavy' ? 4 : Math.random() < .6 ? 1 : 0; for (let i = 0; i < n; i++) drops.push({ p: f.p.clone().add(V(rnd(-1, 1), 0, rnd(-1, 1))), v: V(rnd(-4, 4), rnd(4, 9), rnd(-4, 4)), hp: Math.random() < .5, t: 0 }); } war.onKill(f); }
 }
 export function blast(p, r, dmg) { for (const f of foes.slice()) { const d = f.p.distanceTo(p) - f.K.r; if (d < r) hurt(f, dmg * (1 - clamp(d / r, 0, 1) * .65)); } }
@@ -81,11 +81,20 @@ export const fire = (p, dir, sp, dmg, o) => bolts.push({ p: p.clone(), v: dir.cl
 function foeShot(f, off, spread, sp) { a.copy(f.p); a.y += f.K.h; b.copy(war.target).addScaledVector(war.vel, clamp(a.distanceTo(war.target) / sp, 0, 1.2) * .55).add(c.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(spread)).sub(a).normalize(); a.addScaledVector(b, f.K.r * .8).add(off || F.ZERO); fire(a, b, sp, f.K.dmg, { foe: true, c: [7, 1.3, .35], w: .15, l: 4 }); F.emit(F.GLOW, a, F.ZERO, .1, 1.2, .5, [7, 1.6, .5]); Snd.tone('square', 420, 120, .12, clamp(6 / f.p.distanceTo(war.target), .01, .12)); }
 export function rocket(p, v, target, dmg, foe, o) { rockets.push({ ...o, p: p.clone(), v: v.clone(), target, dmg, foe, t: 0, l: foe ? 7 : 5 }); }
 
+/* The Warden takes its time: it cracks open, throws its rings, then comes down whole. */
+const fallen = [];
+function stepFallen(dt) { for (let i = fallen.length - 1; i >= 0; i--) { const e = fallen[i], f = e.f, p = f.p; e.t += dt; e.n -= dt; if (e.n < 0) { e.n = rnd(.14, .34); F.explode(a.copy(p).add(b.set(rnd(-8, 8), rnd(-7, 8), rnd(-8, 8))).clone(), rnd(.9, 2)); }
+    F.trail(e, p, 5, 5, [.09, .085, .08], .9); f.g.rotation.z += dt * .1 * e.t; f.g.rotation.y += dt * .5; p.y -= dt * e.t * e.t * 1.7; F.shake.add(.12); if (e.r < 2 && e.t > 1.2 + e.r * 1.1) { const g = f.rings[e.r++]; if (g) { scene.attach(g); F.explode(g.position.clone(), 2.6); F.wreck(g, V(rnd(-16, 16), 12, rnd(-16, 16)), { s: 3.4, bang: 2.4, spin: .5, life: 12 }); } }
+    if (e.t > 3.6 && !e.fin) { e.fin = 1; F.explode(p.clone(), 4.4); }
+    const g = Math.max(ground(p.x, p.z), 0); if (p.y < g + 4 || e.t > 14) { fallen.splice(i, 1); F.explode(p.clone().setY(g + 2), 5); if (g < .5) for (let k = 0; k < 7; k++) F.splash(a.set(p.x + rnd(-11, 11), 0, p.z + rnd(-11, 11)), rnd(4, 8)); F.wreck(f.g, F.ZERO, { s: 5, bang: 2, spin: 0, life: 14 }); } } }
+export function clearFallen() { for (const e of fallen) scene.remove(e.f.g); fallen.length = 0; F.clearWrecks(); }
 export function updateFoes(dt, t) {
-  let heat = 0;
+  let heat = 0; stepFallen(dt);
   for (const f of foes.slice()) {
     if (f.kind === 'target') { f.hitT -= dt; continue; } const k = f.K, p = f.p, d = p.distanceTo(war.target); f.g.visible = d < 750; if (d > 520 && f.kind !== 'warden') continue;
     f.alert -= dt; f.hitT -= dt; f.seeT -= dt;
+    if (d < 420) { if (f.hitT > 0) { const h = f.hitT / .12, r = Math.min(k.r, 4); F.quad(F.GLOW, p.x, p.y + k.h, p.z, r * 1.5, 3.4, 1.9, .8, h * .5); if (Math.random() < .35) { a.set(rnd(-1, 1), rnd(-.6, 1), rnd(-1, 1)).normalize(); b.copy(p).addScaledVector(a, r * .8); b.y += k.h; F.emit(F.STREAK, b, a.multiplyScalar(rnd(6, 16)), rnd(.2, .6), .05, .02, [7, 3.4, 1], 1, { g: 20, st: .04 }); } if (!STAND[f.kind] && f.kind !== 'warden' && f.kind !== 'bomb') f.v.addScaledVector(a.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)), dt * 40); }
+      if (f.kind !== 'bomb') { const h = d > 60 ? Math.min(3, d / 60) : 1; a.set(0, k.h + (f.kind === 'warden' ? 0 : .1), -k.r * .9).applyQuaternion(f.g.quaternion).add(p); F.quad(F.GLOW, a.x, a.y, a.z, .4 * h * Math.min(2, .6 + k.r * .25), 5, .8, .2, f.alert > 0 ? .95 : .6); if (!STAND[f.kind] && Math.sin(t * 5 + f.ph) > .55) for (const s of [-1, 1]) { a.set(s * k.r * .95, .1, .2).applyQuaternion(f.g.quaternion).add(p); F.quad(F.GLOW, a.x, a.y, a.z, .28 * h, s > 0 ? .4 : 5, s > 0 ? 4 : .4, .4, .9); } } }
     if (f.seeT <= 0) { f.seeT = .45; a.copy(war.target).sub(p); const l = a.length(); f.see = war.alive && l < k.range * 1.3 && ray(p, a.divideScalar(l), l - 2) === Infinity; if (f.see && l < k.range * (f.tag ? 1 : war.stealth || 1)) f.alert = Math.max(f.alert, 6); }
     if (f.kind === 'bomb') { bomb(f, dt); continue; } if (f.kind === 'bomber') { bomber(f, dt, t); continue; }
     const hunt = f.alert > 0 && war.alive; if (hunt && d < 170) heat = Math.max(heat, f.kind === 'warden' ? 1 : .6);
@@ -144,8 +153,8 @@ export function updateShots(dt) {
     if (end) { if (s.aoe) { F.explode(b, 1.15); F.emit(F.RING, b, F.ZERO, .5, 1, 13, [1.5, 4, 7]); blast(b, s.aoe, s.dmg); } else if (s.l > 0) F.sparks(b, s.foe ? [6, 1.6, .5] : s.c, 5); bolts[i] = bolts[bolts.length - 1]; bolts.pop(); continue; }
     s.p.copy(b); const q = s.len; F.quad(F.STREAK, b.x, b.y, b.z, s.w, s.c[0], s.c[1], s.c[2], 1, 0, s.v.x * q, s.v.y * q, s.v.z * q); if (s.aoe) { F.quad(F.GLOW, b.x, b.y, b.z, 2.6, 2, 5, 8, 1); if (Math.random() < .7) F.emit(F.GLOW, b, F.ZERO, .4, .9, .2, [1.2, 3, 6], .7); } }
   for (let i = rockets.length - 1; i >= 0; i--) { const m = rockets[i]; m.t += dt; const tp = m.at ? m.at : m.foe ? war.target : m.target && !m.target.dead ? m.target.p : null, sp = m.foe ? Math.min(66, 22 + m.t * 32) : Math.min(140, 40 + m.t * 170); let end = m.t > m.l;
-    if (tp && m.t > (m.foe ? .5 : .18)) { a.copy(tp).sub(m.p).normalize().multiplyScalar(sp); m.v.lerp(a, clamp(dt * (m.foe ? 1.9 : 7), 0, 1)); } m.v.setLength(damp(m.v.length(), sp, 4, dt)); a.copy(m.v).normalize(); const st = m.v.length() * dt; if (ray(m.p, a, st) < Infinity) end = true; b.copy(m.p); m.p.addScaledVector(m.v, dt);
+    if (tp && m.t > (m.foe ? .5 : .18)) { a.copy(tp).sub(m.p).normalize().multiplyScalar(sp); m.v.lerp(a, clamp(dt * (m.foe ? 1.9 : 7), 0, 1)); } m.v.setLength(damp(m.v.length(), sp, 4, dt)); a.copy(m.v).normalize(); const st = m.v.length() * dt, ahead = ray(m.p, a, Math.max(st, m.foe || m.t > 1.2 ? 0 : 22)); if (ahead <= st) end = true; else if (ahead < Infinity) m.v.y += m.v.length() * dt * 7; b.copy(m.p); m.p.addScaledVector(m.v, dt);
     if (m.at && m.p.distanceTo(m.at) < 4) end = true; if (m.foe) { if (war.alive && segD(b, m.p, war.target) < (war.big ? 3.2 : 2.2)) { end = true; war.onHitPlayer(m.dmg, m.p); } } else for (const f of foes) if (segD(b, m.p, f.p) < f.K.r + .9) { end = true; break; }
-    F.quad(F.STREAK, m.p.x, m.p.y, m.p.z, .13, .8, .8, .85, 1, 0, a.x * 1.2, a.y * 1.2, a.z * 1.2); F.quad(F.GLOW, m.p.x - a.x * .8, m.p.y - a.y * .8, m.p.z - a.z * .8, .8, 8, 3.4, 1, 1); if (Math.random() < dt * 55) F.emit(F.SMOKE, m.p, F.ZERO, rnd(.8, 1.5), .22, .95, [.6, .58, .55], .5);
+    F.shell(m.p, a, m.foe ? 1.5 : .95); { const q = m.foe ? .75 : .48; b.copy(m.p).addScaledVector(a, -q); F.quad(F.GLOW, b.x, b.y, b.z, .42, 8, 3.8, 1.2, 1); F.quad(F.STREAK, b.x - a.x * .7, b.y - a.y * .7, b.z - a.z * .7, .14, 8, 3.6, 1, 1, 0, a.x * 1.5, a.y * 1.5, a.z * 1.5); F.trail(m, b, m.foe ? .5 : .3, m.foe ? 1.6 : .9, [.5, .48, .46], m.foe ? .65 : .5); }
     if (end) { F.explode(m.p, m.at ? 1.7 : m.foe ? .75 : .95); if (m.at) war.onBomb(m.p.clone(), .6); if (!m.foe) blast(m.p, 8, m.dmg); rockets.splice(i, 1); } }
 }
