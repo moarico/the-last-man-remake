@@ -157,10 +157,149 @@ Taking the suit off gets its own scene too: damaged pieces are pulled off, smoki
 - **Sky:** clear air with only a light haze, strong clouds and sun rays. Day, sunset, night and storm.
 
 ## 12. How it looks
-- Realistic, never blocky. Real photo-based metal, concrete, glass and road surfaces.
-- The suit is the best-looking thing in the game: layered plates, scratches, moving flaps, visible parts inside.
-- Moves are made of real poses with weight, never stiff limbs swinging.
-- The screen is Tony's helmet view: thin, curved, only shows what matters now. No clutter.
+**The one rule:** any moment you stop, it should look like a still from a film. Realistic, never blocky, never toy-like.
+The film's director wanted the armour to look like it was really photographed, not computer made. Same goal here.
+
+### 12.1 The suit
+It is on screen the whole game, so it gets the most work.
+
+**Built from layers, not one shell**
+- Inside: black under-suit with ribbed fabric and rubber at the joints.
+- Middle: pistons, cables, small motors and bolts you see through every gap.
+- Outside: separate armour plates with real thickness, rounded edges and a dark gap between them.
+
+**Metal and paint**
+- Red looks like real car paint: deep colour, tiny metal flakes, a soft shine. The film crew dropped a thick glossy coat because it looked wrong, so it won't look like wet plastic.
+- Gold is warm brushed metal. Its highlight stretches along the brush lines and moves when he turns.
+- Bare silver steel under the paint shows wherever it is scratched.
+- Dents, dust, smudges and fine scratches **break up the reflections**. The film crew said this is what made close-ups believable.
+- Small things you only see close: serial numbers, warning marks, screw heads, weld lines.
+
+**It reflects the real place he is in:** sky above, street below, fire beside him, neon at night, water when he skims it.
+
+**It moves like a machine**
+- Flaps on the back, calves and forearms open and tilt with every turn.
+- Plates slide over each other when he bends. Nothing stretches like rubber.
+- Boots and palms open before they fire. Shoulders split for rockets. The chest opens for the unibeam.
+- Small pieces keep moving for a moment after he stops.
+
+**It tells you what just happened to it**
+- Hit: paint chips, dents, scorch marks, bullet scars, cracks, then plates gone with sparks and the inside showing.
+- Weather: rain beads and runs back along the plates in flight. Water drips off after the sea. Frost builds up high in the sky and cracks off as you drop.
+- Fire leaves soot. Landing leaves dust on the knees.
+- It all stays until you go home, where the machines repair it in front of you.
+
+**Every suit looks different from far away as a black shape**
+| Suit | Look |
+|---|---|
+| Classic | Deep red and gold, round chest light, clean and heroic |
+| War suit | Dull gunmetal and black, square and thick, guns on show, ammo belts moving |
+| Stealth | Matte charcoal, thin blue seams, sharp edges. Invisible looks like bent glass, not see-through |
+| Nano | Smooth with no seams. Edges ripple like liquid metal when it changes |
+| Hulkbuster | Giant, thick plates, big pistons, steam. The normal suit is visible inside |
+
+### 12.2 How he moves
+- No stiff arms, no sliding feet. Every move has a wind-up, a hit and a settle.
+- His head looks first, then shoulders, then hips.
+- In flight he is never frozen: hands steer, legs balance, wind pushes him.
+- He weighs a lot. Roads crack, car roofs fold, roof gravel jumps when he lands.
+- He plants both feet and leans in before a big blast, and it pushes him back.
+
+### 12.3 Light, sky and weather
+- **Real skies:** there are hundreds of free photographed skies to use, so light and reflections come from real places.
+- Strong clouds you can fly through, sun rays between buildings, only a light haze. No fog wall.
+- Shadows are sharp close up and soft far away. Dark corners look dark.
+- Every bright thing lights what is around it: palms, boosters, fire, signs, explosions.
+- Eyes adjust: flying out of a tunnel is bright for a moment.
+
+| Time | Colours | Where it is best |
+|---|---|---|
+| Morning | Pale gold, blue shadows, mist on the water | The harbour |
+| Midday | Clean, high contrast, blue sky | Downtown glass |
+| Sunset | Orange and purple, long shadows, windows on fire | The race track |
+| Night | Deep blue, warm windows, neon on wet road | The power station |
+| Storm | Grey, lightning, sheets of rain | The fortress |
+
+Each boss gets the light that makes that fight look best.
+
+### 12.4 The city
+- **Photo-scanned surfaces.** I checked: hundreds of free real scans exist for road, brick, concrete, metal and building fronts, plus real models of hydrants, street lamps, barriers, pipes and tools.
+- Each area has its own look: rusty harbour, polished downtown, old brick streets, humming power station, green park.
+- Buildings have depth: window frames, ledges, balconies, air units, fire escapes, roof tanks, cables. No flat walls with painted windows.
+- Behind the glass there are real rooms with furniture and lights, and you can crash into some of them.
+- Streets look used: cracks, patches, oil stains, puddles, worn paint, litter, steam from drains, posters, bins, café tables.
+- Nothing repeats side by side. The same building never appears twice in one view.
+- **It is alive:** traffic that stops for lights, people talking, phones out filming you, birds that scatter, flags, washing lines, trees in the wind, lights going on at dusk.
+- **It reacts:** windows rattle as you pass, papers fly, puddles splash, car alarms go off, people duck.
+
+### 12.5 Powers and explosions
+Every effect has **three parts: a warning, the hit, and the fade.** The parts fade at different times, never all at once.
+
+- **Repulsor:** air pulls in to the palm, a white-blue ring snaps out, hot air ripples, dust jumps off the ground. It is a blast, not a line.
+- **Unibeam:** the chest opens, the picture darkens around you, then thick white light that melts a glowing line into what it hits.
+- **Rockets:** curling smoke trails that stay in the air and drift.
+- **Boosters:** a white core, blue around it, shimmer behind. They get longer and tighter as you speed up.
+- **Punches:** sparks, a ripple through the metal, broken parts.
+
+**Explosions depend on what blows up**
+| What | How it looks |
+|---|---|
+| Fuel | Slow rolling orange, thick black smoke that hangs around |
+| Gas | Fast, bright, violent, little smoke |
+| Electric | Blue-white arcs, sparks, lights flicker down the whole street |
+| Concrete | Grey dust cloud, chunks that bounce, dust rolls down the road |
+| Glass | A sheet that hangs, cracks, then rains down and catches the light |
+
+A big one goes: flash → shockwave → fireball → the thing is already wrecked when the flash clears → pieces fall → smoke for many seconds → scorch marks and small fires that stay.
+
+### 12.6 Camera
+- Close and low when walking, so he looks big. Pulls back and widens with speed.
+- Tilts with your turns and shakes with the wind at top speed.
+- Water drops, dust and cracks can hit the lens.
+- Short cinematic angles for finishing moves and hero landings, half a second*, never taking control for long.
+- **Photo mode:** freeze anything, fly the camera around, change the time of day, pose and save the picture.
+
+### 12.7 The helmet screen and menus
+The film's designer talked to a real pilot and learned to show what matters now and hide the rest. So:
+- Flying calmly: almost empty, just speed and height, thin and curved.
+- Fighting: targets, warnings and armour slide in from different depths, then leave.
+- Every mark has a job. No fake circles for decoration.
+- You see the suit's health as a small picture of the suit, with broken parts showing, not a bar.
+- Damage makes the screen flicker, tear and crack.
+- Each suit has its own: Classic clean blue, War suit hard amber, Stealth almost nothing, Nano flowing, Hulkbuster big and heavy.
+- Menus are never a flat page. You choose suits by walking up to them, and build at a hologram table you can spin and pull apart.
+
+### 12.8 The lair
+- Bare rock, wet concrete, glass over the sea, warm lamps against cold blue light.
+- Polished floor that mirrors the suits. Tools, cables, coffee cups, half-built parts, sketches.
+- Robot arms with hoses and warning lights that turn to look at you.
+- Suits stand in lit glass bays, with the damage they came home with.
+- It grows. Boss trophies, new machines and new rooms appear as you win.
+
+### 12.9 Fifteen moments made to make you say wow
+1. The faceplate shuts, it goes black, and the eyes light.
+2. The wall opens and you drop off the cliff towards the sea.
+3. Water rips open under you and stands up on both sides.
+4. Your reflection flies beside you in a glass tower.
+5. The unibeam lights a whole dark street.
+6. You go through a building: glass, office, glass, sky.
+7. A tower leans, and you fly under it as it falls.
+8. You break the sound barrier through a cloud and leave a hole.
+9. Lightning hits you and runs over the armour.
+10. Rockets rise from your shoulders and fan out into the sunset.
+11. Hulkbuster parts come down burning like meteors.
+12. You catch a falling bus, and your boots tear up the road.
+13. Suit pieces chase you as you fall.
+14. Your own suits light their eyes, one by one, and turn on you.
+15. A freed part of the city turns its lights back on, street by street.
+
+### 12.10 How I make sure it really looks good
+- **Pictures first.** Before any game, you get still pictures of the suit from far, close and very close. If you don't like them, I redo it.
+- Then one finished street, as good as the final game, before I make a second one.
+- Every part is checked at three distances and in all five kinds of light.
+- **Banned:** flat colours, plain boxes, sharp perfect edges, everything clean, everything the same shine, glowing lines on everything, repeated textures, thick fog hiding things, stiff arms.
+- **Honest limit:** this runs in a web page, so it won't match a big PlayStation game with a huge team. The effort goes where you look most: the suit, light and effects.
+- Your phone gets fewer far-away details and simpler reflections. The suit stays the best-looking thing on every device.
 
 ## 13. Controls
 | | Keyboard and mouse | Xbox | Phone |
@@ -189,6 +328,7 @@ You play each step and say yes before I start the next.
 
 | Step | What you get | It passes when |
 |---|---|---|
+| 0. Pictures | Stills of the Classic suit, far to very close, then of one finished street | You like how it looks |
 | 1. Feel | One detailed street. Classic suit, flying, punching, repulsors, three enemies, one full fight | You want to do the fight again |
 | 2. Suit-up | The Classic suit-up, and the first version of the lair | You say wow |
 | 3. First boss | Harbour and Iron Monger, start to end | It feels like a real boss |
@@ -211,5 +351,9 @@ You play each step and say yes before I start the next.
 - Grab and throw, ground slam, hero landing, unibeam: [a GTA 5 Iron Man mod](https://www.gta5-mods.com/scripts/ironman-by-tamed-mods).
 - Which suit-ups people love and why: [Game Rant's ranking](https://gamerant.com/mcu-best-iron-man-suit-up-scenes-ranked/).
 - Warnings before attacks: [Mike Stout](http://www.chaoticstupid.com/enemy-attacks-and-telegraphing/). Boss structure: [Mike Stout](https://www.gamedeveloper.com/design/boss-battle-design-and-structure), [Hero Concept](https://heroconcept.com/mayhem-brawler-developer-diary-5-boss-design/), [Choost Games](https://choostgames.com/blog/what-makes-a-good-boss-fight/).
+- Metal, paint and wear on the film armour: [CGW](https://www.cgw.com/Publications/CGW/2008/Volume-31-Issue-5-May-2008-/Power-Suits.aspx) and [Filmofilia](https://www.filmofilia.com/iron-man-paint-digital-armor-231116/).
+- Helmet screen: [Jayse Hansen interview](https://www.pushing-pixels.org/2012/06/01/the-craft-of-screen-graphics-and-movie-user-interfaces-conversation-with-jayse-hansen.html) and [HUDS+GUIS](https://www.hudsandguis.com/home/2013/05/15/the-avengers).
+- Effects in three parts: [80 Level](https://80.lv/articles/creating-realistic-vfx-in-ue4). Fuel against gas explosions: [PC Gamer](https://www.pcgamer.com/how-great-game-explosions-are-made/).
+- Free real materials, skies and models: [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com).
 - Freeze and shake numbers: [game feel notes](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/game-feel/SKILL.md).
 - **Couldn't use:** Reddit and several game sites are blocked for me, and I can't watch YouTube. I found nothing on how the film's sounds were made.
