@@ -48,7 +48,7 @@ export const VARIANTS = [
 ];
 export const asm = { uAsm: { value: 1 }, uSpread: { value: 1 } }, off = { uCore: { value: 0 }, uJet: { value: 0 }, uPL: { value: 0 }, uPR: { value: 0 }, uChar: { value: 0 } };
 export function suitMat(v, GL, asm_ = asm) { const { map, mr, em } = suit.tex;
-  const g_ = GL || glow, pal = new T.MeshPhysicalMaterial({ map, roughnessMap: mr, metalnessMap: mr, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 5, metalness: 1, roughness: .8, envMapIntensity: 1.7, bumpMap: map, bumpScale: 1.6, clearcoat: .8, clearcoatRoughness: .12, side: T.DoubleSide });
+  const g_ = GL || glow, pal = new T.MeshPhysicalMaterial({ map, roughnessMap: mr, metalnessMap: mr, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 5, metalness: 1, roughness: .8, envMapIntensity: 1.7, bumpMap: map, bumpScale: 1.6, clearcoat: .8, clearcoatRoughness: .12, side: T.DoubleSide }); pal.defines = { ...pal.defines, RIM: '.55' };
   return air(pal, s => { Object.assign(s.uniforms, g_, asm_, { uA: { value: new T.Color(...v.a) }, uB: { value: new T.Color(...v.b) }, uVar: { value: v.base ? 0 : 1 }, uRf: { value: v.rough ?? 1 }, uLit: { value: V(...(v.lit || [1.4, 3.6, 5.6])) } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (v.big ? 'attribute vec3 aO; ' : '') + 'varying vec3 vO; varying float vLk; attribute vec4 aPl; uniform float uAsm,uSpread,uT; mat3 pr(vec3 a,float t){ float c=cos(t),s=sin(t),k=1.-c; return mat3(a.x*a.x*k+c,a.x*a.y*k+a.z*s,a.x*a.z*k-a.y*s,a.x*a.y*k-a.z*s,a.y*a.y*k+c,a.y*a.z*k+a.x*s,a.x*a.z*k+a.y*s,a.y*a.z*k-a.x*s,a.z*a.z*k+c); }')
       /* Suit-up: every plate of the model is its own rigid piece, floating out along its own path until its turn comes to lock on. */

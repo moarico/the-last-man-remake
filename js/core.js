@@ -28,9 +28,9 @@ export const Save = { read: () => store.get('ironman.v1'), write: o => store.set
 export const cfg = Object.assign({ q: TOUCH ? 'low' : 'med', sens: 1, vol: .7, inv: false }, store.get('ironman.cfg'));
 export const saveCfg = () => store.set('ironman.cfg', cfg);
 export const QUAL = {
-  low:  { dpr: 1.15, post: TOUCH, msaa: 0, shadow: 1024, grass: 4000,  mirror: 0, rays: 0, ao: 0, ssr: 0, cloud: 768, detail: 170, cars: 150, peds: 50 },
-  med:  { dpr: 1.4,  post: true, msaa: 2, shadow: 2048, grass: 14000, mirror: TOUCH ? 0 : 384, rays: TOUCH ? 0 : 14, ao: TOUCH ? 0 : 8, ssr: TOUCH ? 0 : 18, cloud: 1536, detail: 300, cars: 300, peds: 120 },
-  high: { dpr: 2,    post: true, msaa: 4, shadow: 4096, grass: 32000, mirror: 768, rays: 24, ao: 14, ssr: 30, cloud: 2048, detail: 460, cars: 420, peds: 220 }
+  low:  { dpr: 1.15, post: TOUCH, msaa: 0, shadow: 1024, grass: 4000,  mirror: 0, rays: 0, ao: 0, ssr: 0, vol: 0, cloud: 768, detail: 170, cars: 150, peds: 50 },
+  med:  { dpr: 1.4,  post: true, msaa: 2, shadow: 2048, grass: 14000, mirror: TOUCH ? 0 : 448, rays: TOUCH ? 0 : 14, ao: TOUCH ? 0 : 10, ssr: TOUCH ? 0 : 18, vol: TOUCH ? 0 : 10, cloud: 1536, detail: 300, cars: 300, peds: 120 },
+  high: { dpr: 2,    post: true, msaa: 4, shadow: 4096, grass: 32000, mirror: 768, rays: 24, ao: 16, ssr: 30, vol: 18, cloud: 2048, detail: 460, cars: 420, peds: 220 }
 };
 export const Q = () => QUAL[cfg.q];
 
@@ -47,8 +47,11 @@ scene.fog = new T.FogExp2(0xffffff, .001);
 export const G = {
   uT: { value: 0 }, uSun: { value: V(-.8, .25, .5) }, uSunC: { value: new T.Color() }, uZen: { value: new T.Color() },
   uHor: { value: new T.Color() }, uHaze: { value: new T.Color() }, uNight: { value: 0 }, uDens: { value: .00085 },
-  uNoise: { value: null }, uUnder: { value: 0 }, uWet: { value: 0 }, uCells: { value: null }, uCl0: { value: null }, uCl1: { value: null }, uClM: { value: 0 }, uBolt: { value: 0 }
+  uNoise: { value: null }, uUnder: { value: 0 }, uWet: { value: 0 }, uCells: { value: null }, uCl0: { value: null }, uCl1: { value: null }, uClM: { value: 0 }, uBolt: { value: 0 },
+  uRim: { value: V(.2, .3, .4) }, uRimS: { value: 1 }, uMa: { value: 0 }, tPl: { value: null }, uPlM: { value: new T.Matrix4() }, uPlK: { value: 0 }
 };
+/* Ground mist: base height, scale height, density, range; then noise scale, sun share, and the sun's own shadow map so light falls through it in shafts. */
+export const MIST = { uMist: { value: new T.Vector4(3, 9, .004, 320) }, uMn: { value: 1 }, uMs: { value: 1 }, uMc: { value: V() }, tSh: { value: null }, uShM: { value: new T.Matrix4() } };
 (function noiseTex() {                            // tileable fbm, two scales
   const N = 256, r = rng(7), d = new Uint8Array(N * N * 4), lat = {};
   const L = (o, p) => lat[o + '_' + p] ||= Float32Array.from({ length: p * p }, r);
@@ -82,7 +85,7 @@ export function terrain(x, z) {
 export const inLab = (x, z) => ab(x - LAB.x) < LAB.r && ab(z - LAB.z) < LAB.r;
 export const ground = (x, z) => inLab(x, z) ? LAB.y : terrain(x, z);
 export const GLSL = `
-uniform float uT,uNight,uDens,uUnder,uWet,uClM,uBolt; uniform vec3 uSun,uSunC,uZen,uHor,uHaze; uniform sampler2D uNoise,uCells,uCl0,uCl1;
+uniform float uT,uNight,uDens,uUnder,uWet,uClM,uBolt,uRimS,uMa; uniform vec3 uRim,uSun,uSunC,uZen,uHor,uHaze; uniform sampler2D uNoise,uCells,uCl0,uCl1;
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float ground(vec2 p){ float s1=sin(p.x*.0052+1.7*sin(p.y*.0041)), s2=sin(p.x*.0131+p.y*.0092+2.*sin(p.x*.004)), r=1.02-sqrt(s1*s1+.02), q=1.02-sqrt(s2*s2+.02);
   float h=4.-9.*smoothstep(274.,281.,p.y)-14.*smoothstep(290.,450.,p.y)+24.*smoothstep(960.,1010.,p.y);
@@ -98,10 +101,12 @@ float lamps(vec3 w){ vec2 q=abs(mod(w.xz+39.,78.)-39.), e=39.-q; vec2 a=abs(mod(
 vec3 skyBase(vec3 d){ float h=max(d.y,0.), s=max(dot(d,uSun),0.);
   vec3 c=mix(uHor,uZen,1.-exp(-h*4.2)); c=mix(c,uHaze,(pow(s,6.)*.75+pow(s,2.)*.12)*exp(-h*3.4)); return c+uSunC*(pow(s,220.)*.3+pow(s,24.)*.028); }
 vec4 clouds(vec3 d){ if(d.y<.012) return vec4(0.); vec2 u=vec2(atan(d.z,d.x)*.1591549+.5,sqrt((d.y-.01)/.99)); return mix(texture2D(uCl0,u),texture2D(uCl1,u),uClM); }
+/* Light focused by a moving water surface into bright, wandering threads. */
+float caustic(vec2 q){ vec2 p=mod(q*6.2831853,6.2831853)-250., i=p; float c=1.; for(int n=0;n<4;n++){ float t=uT*.55*(1.-3.5/float(n+1)); i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x)); c+=1./length(vec2(p.x/(sin(i.x+t)/.005),p.y/(cos(i.y+t)/.005))); } c=1.17-pow(c*.25,1.4); return min(pow(abs(c),8.),2.5); }
 vec3 airFog(vec3 col, vec3 wp, vec3 cam){ vec3 v=wp-cam; float d=length(v); vec3 r=v/max(d,.001);
   if(uUnder>.5){ return mix(col*vec3(.45,.8,.85),vec3(.012,.085,.1)*(1.-uNight*.7),1.-exp(-d*.03)); }
   float a=1.-exp(-d*uDens*mix(1.5,.5,clamp(max(wp.y,cam.y*.6)/200.,0.,1.)));
-  vec3 f=mix(mix(uHor,uZen,.18)*.88,uHaze,pow(max(dot(r,uSun),0.),6.)*.55)+uBolt*.06; return mix(col,f,a); }`;
+  vec3 f=mix(mix(uHor,uZen,.18)*.88,uHaze,pow(max(dot(r,uSun),0.),6.)*.55)+uBolt*.06; a=1.-(1.-a)*exp(-min(d,400.)*uMa*exp(-max(min(wp.y,cam.y)-3.,0.)*.09)); return mix(col,f,a); }`;
 /* Swap three's fog for one that glows toward the sun, thins with altitude and turns teal underwater. */
 T.ShaderChunk.fog_pars_vertex = 'varying vec3 vWP;';
 T.ShaderChunk.fog_vertex = `{ vec4 fw=vec4(transformed,1.);
@@ -114,7 +119,21 @@ T.ShaderChunk.fog_fragment = `
 #ifdef STANDARD
 if(uNight>.02){ float ty=cellType(vWP.xz); vec3 lc=vec3(1.,.74,.42); if(ty>3.5&&ty<4.5) lc=mix(vec3(.95,.2,.75),vec3(.15,.75,1.),step(.5,hash(floor(vWP.xz/26.+.5)))); gl_FragColor.rgb+=diffuseColor.rgb*lamps(vWP)*uNight*lc*1.5; }
 #endif
+#ifdef STANDARD
+if(vWP.y<8. && uSun.y>.03 && uNight<.7){ float gh=ground(vWP.xz); if(gh<-.4){ vec2 q=(vWP.xz-uSun.xz/max(uSun.y,.25)*vWP.y)*.085; float k=vWP.y<0.?exp(vWP.y*.07)*1.5:.17*(1.-vWP.y/8.); gl_FragColor.rgb+=diffuseColor.rgb*uSunC*caustic(q)*k*(1.-uNight); } }
+#endif
+#ifdef RIM
+{ vec3 rn=normalize(normal), wn=inverseTransformDirection(rn,viewMatrix), vd=normalize(vWP-cameraPosition); float rf=pow(1.-clamp(dot(rn,normalize(vViewPosition)),0.,1.),3.4); float bk=.35+.65*max(dot(uSun,vd),0.); gl_FragColor.rgb+=float(RIM)*rf*(uRim*(.4+.6*smoothstep(-.4,.7,wn.y))+uSunC*uRimS*bk*smoothstep(-.2,.7,dot(wn,uSun))*.42); }
+#endif
 gl_FragColor.rgb=airFog(gl_FragColor.rgb,vWP,cameraPosition);`;
+/* Soft sun shadows: look for what is blocking the light, measure how far away it is, and blur by that much. Sharp at your feet, soft from a tower. */
+{ const c = T.ShaderChunk.shadowmap_pars_fragment, i = c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), j = c.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )', i), A = TOUCH ? 4 : 7, B = TOUCH ? 7 : 13;
+  if (i > 0 && j > i) T.ShaderChunk.shadowmap_pars_fragment = c.slice(0, i) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+    vec2 tx=1./shadowMapSize, uv=shadowCoord.xy; float z=shadowCoord.z, ph=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), R=2.1*tx.x*min(shadowRadius,4.), ok=1.;
+    vec3 ax=dFdx(shadowCoord.xyz), ay=dFdy(shadowCoord.xyz); float dt=ax.x*ay.y-ax.y*ay.x; vec2 gd=abs(dt)>1e-12?vec2(ay.y*ax.z-ax.y*ay.z,ax.x*ay.z-ay.x*ax.z)/dt:vec2(0.);
+    if(shadowRadius>5.){ float K=shadowRadius-10., sR=max(K*.05,3.*tx.x), s=0., n=0.; for(int i=0;i<${A};i++){ float f=sqrt((float(i)+.5)/${A}.), a=ph+float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*f*sR; float d=unpackRGBAToDepth(texture2D(shadowMap,uv+o)); if(d<z+clamp(dot(o,gd),-.004,.004)-.0004){ s+=d; n+=1.; } } if(n<.5) ok=0.; else R=clamp((z-s/n)*K,1.4*tx.x,sR*1.5); }
+    if(ok>.5){ shadow=0.; for(int i=0;i<${B};i++){ float f=sqrt((float(i)+.5)/${B}.), a=ph+float(i)*2.39996; vec2 o=vec2(cos(a),sin(a))*f*R; shadow+=texture2DCompare(shadowMap,uv+o,z+clamp(dot(o,gd),-.003,.003)); } shadow/=${B}.; }
+    ` + c.slice(j); }
 export function air(mat, patch, key) {            // every lit material passes through here
   mat.onBeforeCompile = s => { Object.assign(s.uniforms, G); if (patch) patch(s); };
   mat.customProgramCacheKey = () => key || 'air';
@@ -130,10 +149,17 @@ const DEPTH = `uniform sampler2D tDepth; uniform mat4 uIP,uP; uniform vec2 uPx; 
   vec3 vnor(vec2 u,vec3 p){ vec3 a=vpos(u+vec2(uPx.x,0.))-p,b=p-vpos(u-vec2(uPx.x,0.)),c=vpos(u+vec2(0.,uPx.y))-p,d=p-vpos(u-vec2(0.,uPx.y)); return normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d)); }`;
 const sm = (u, f, d) => new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, defines: d, depthTest: false, depthWrite: false });
 const cam = { uIP: { value: new T.Matrix4() }, uP: { value: new T.Matrix4() }, uPx: { value: new T.Vector2() }, tDepth: { value: null }, uCW: { value: new T.Matrix4() } };
-const aoM = n => sm({ ...cam }, `${DEPTH} void main(){ if(texture2D(tDepth,vUv).r>.99999){ gl_FragColor=vec4(1.); return; } vec3 p=vpos(vUv),n=vnor(vUv,p); float R=clamp(-p.z*.035,.35,3.2), o=0., r0=h(gl_FragCoord.xy)*6.283;
-  for(int i=0;i<N;i++){ float f=(float(i)+.5)/float(N), a=r0+float(i)*2.39996; vec3 s=vec3(cos(a),sin(a),0.)*sqrt(f); s=s-n*dot(s,n)+n*(.25+.6*f); vec3 q=p+s*R; vec4 c=uP*vec4(q,1.); vec2 u=c.xy/c.w*.5+.5; float z=vpos(u).z; float dz=z-q.z; o+=step(.02*R,dz)*smoothstep(R*2.2,R*.4,dz)*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); }
+const aoM = n => sm({ ...cam }, `${DEPTH} void main(){ if(texture2D(tDepth,vUv).r>.99999){ gl_FragColor=vec4(1.); return; } vec3 p=vpos(vUv),n=vnor(vUv,p); float R=clamp(-p.z*.05,.5,4.5), o=0., r0=h(gl_FragCoord.xy)*6.283;
+  for(int i=0;i<N;i++){ float f=(float(i)+.5)/float(N), a=r0+float(i)*2.39996; vec3 s=vec3(cos(a),sin(a),0.)*sqrt(f); s=s-n*dot(s,n)+n*(.25+.6*f); float Ri=mod(float(i),2.)<.5?R*.28:R; vec3 q=p+s*Ri; vec4 c=uP*vec4(q,1.); vec2 u=c.xy/c.w*.5+.5; float z=vpos(u).z; float dz=z-q.z; o+=step(.02*Ri,dz)*smoothstep(Ri*2.2,Ri*.4,dz)*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); }
   gl_FragColor=vec4(1.-o/float(N)); }`, { N: n });
-const mixM = (ao, ssr) => sm({ ...cam, ...G, tC: { value: null }, tA: { value: null } }, `${GLSL}\n${DEPTH} uniform sampler2D tC,tA; uniform mat4 uCW;
+const volM = n => sm({ ...cam, ...G, ...MIST }, `#include <packing>\n${GLSL}\n${DEPTH} uniform mat4 uCW,uShM; uniform vec4 uMist; uniform float uMn,uMs; uniform vec3 uMc; uniform sampler2D tSh;
+  void main(){ gl_FragColor=vec4(0.,0.,0.,1.); if(uUnder>.5||uMist.z<=0.) return; vec3 w=(uCW*vec4(vpos(vUv),1.)).xyz, o=uCW[3].xyz, d=w-o; float L=length(d); d/=L; float top=uMist.x+uMist.y*4., t0=0., t1=L; if(o.y>top){ if(d.y>-.002) return; t0=(top-o.y)/d.y; } else if(d.y>0.001) t1=min(t1,(top-o.y)/d.y); t1=min(t1,t0+uMist.w); if(t1<=t0) return;
+    float st=(t1-t0)/float(N), t=t0+st*h(gl_FragCoord.xy), T=1., mu=max(dot(d,uSun),0.), ph=.22+1.5*pow(mu,7.)+.25*pow(mu,2.); vec3 col=vec3(0.), am=uMc+uBolt*.25;
+    for(int i=0;i<N;i++){ vec3 q=o+d*t; t+=st; float y=max(q.y-uMist.x,0.)/uMist.y; vec2 u=q.xz*uMn; float k=texture2D(uNoise,u*.0031+uT*vec2(.0016,.0009)).r*.62+texture2D(uNoise,u*.0105+vec2(q.y*.012*uMn,-uT*.004)).g*.5; float den=uMist.z*exp(-y*1.15)*smoothstep(.36,.74,k)*2.4; if(den<1e-5) continue;
+      float sh=1.; if(uMs>0.){ vec4 s=uShM*vec4(q,1.); if(abs(s.x-.5)<.5&&abs(s.y-.5)<.5&&s.z<1.) sh=step(s.z-.0012,unpackRGBAToDepth(texture2D(tSh,s.xy))); }
+      vec3 li=am+uSunC*uMs*sh*ph*.3*(1.-uNight); if(uNight>.02) li+=min(lamps(q+vec3(0.,1.,0.)),1.5)*uNight*vec3(1.,.72,.4)*.55; float al=1.-exp(-den*st); col+=T*al*li; T*=1.-al; }
+    gl_FragColor=vec4(col,T); }`, { N: n });
+const mixM = (ao, ssr, vol) => sm({ ...cam, ...G, tC: { value: null }, tA: { value: null }, tV: { value: null } }, `${GLSL}\n${DEPTH} uniform sampler2D tC,tA,tV; uniform mat4 uCW; uniform float uPlK;
   void main(){ vec3 col=texture2D(tC,vUv).rgb; float dz=texture2D(tDepth,vUv).r;
   #if AO>0 || SSR>0
   if(dz<.99999 && uUnder<.5){ vec3 p=vpos(vUv); vec3 w=(uCW*vec4(p,1.)).xyz; float fogK=exp(-length(p)*.0016);
@@ -141,13 +167,16 @@ const mixM = (ao, ssr) => sm({ ...cam, ...G, tC: { value: null }, tA: { value: n
     float a=0.,t=0.; for(int i=-1;i<=2;i++) for(int j=-1;j<=2;j++){ vec2 u=vUv+(vec2(float(i),float(j))-.5)*uPx*2.; float q=1./(1.+abs(vpos(u).z-p.z)*3.); a+=texture2D(tA,u).r*q; t+=q; } a/=t; col*=mix(1.,a*a,.72*fogK);
     #endif
     #if SSR>0
-    if(uWet>.02 && w.y<4.35 && w.y>3.6 && inCity(w.xz)>.5){ vec3 n=vnor(vUv,p); vec3 wn=normalize(mat3(uCW)*n); if(wn.y>.9){ float pd=smoothstep(.36,.62,texture2D(uNoise,w.xz*.021).g+uWet*.22); vec3 up=normalize((vec4(0.,1.,0.,0.)*uCW).xyz); vec2 rp=(texture2D(uNoise,w.xz*.35+uT*.05).rg-.5)*.05*(1.-pd*.6); vec3 nn=normalize(up+vec3(rp,0.)); vec3 v=normalize(p), r=reflect(v,nn);
+    if(uPlK<.5 && uWet>.02 && w.y<4.35 && w.y>3.6 && inCity(w.xz)>.5){ vec3 n=vnor(vUv,p); vec3 wn=normalize(mat3(uCW)*n); if(wn.y>.9){ float pd=smoothstep(.36,.62,texture2D(uNoise,w.xz*.021).g+uWet*.22); vec3 up=normalize((vec4(0.,1.,0.,0.)*uCW).xyz); vec2 rp=(texture2D(uNoise,w.xz*.35+uT*.05).rg-.5)*.05*(1.-pd*.6); vec3 nn=normalize(up+vec3(rp,0.)); vec3 v=normalize(p), r=reflect(v,nn);
       float st=.35+h(gl_FragCoord.xy+uT*13.)*.4; vec3 q=p; vec3 hit=vec3(0.); float ok=0.; for(int i=0;i<SSR;i++){ q+=r*st; st*=1.19; vec4 c=uP*vec4(q,1.); vec2 u=c.xy/c.w*.5+.5; if(u.x<0.||u.x>1.||u.y>1.||u.y<0.) break; float z=vpos(u).z; if(z>q.z+.05 && z<q.z+st*1.6+.6){ hit=texture2D(tC,u).rgb; vec2 e=smoothstep(.5,.4,abs(u-.5)); ok=e.x*e.y; break; } }
       float fr=.05+.95*pow(1.-max(dot(-v,up),0.),4.); vec3 wr=(uCW*vec4(r,0.)).xyz; vec3 sk=skyBase(normalize(vec3(wr.x,abs(wr.y),wr.z)))*.5; col=mix(col,mix(sk*(1.-ok)+hit*ok,col,ok>0.?0.:.6),clamp(fr*1.5+.1,0.,.85)*uWet*(.35+.65*pd)*fogK); } }
     #endif
   }
   #endif
-  gl_FragColor=vec4(min(col,vec3(5.)),1.); }`, { AO: ao, SSR: ssr });
+  #if VOL>0
+  { float z=vpos(vUv).z, t=0.; vec4 v=vec4(0.); for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++){ vec2 u=vUv+vec2(float(i),float(j))*uPx*2.; float q=1./(.05+abs(vpos(u).z/z-1.)*8.); v+=texture2D(tV,u)*q; t+=q; } v/=t; col=col*v.a+v.rgb; }
+  #endif
+  gl_FragColor=vec4(min(col,vec3(5.)),1.); }`, { AO: ao, SSR: ssr, VOL: vol });
 const finalM = rays => sm({ tDiffuse: { value: null }, uSpd: { value: 0 }, uHurt: { value: 0 }, uUnd: { value: 0 }, uTm: { value: 0 }, uSP: { value: new T.Vector3() }, uRay: { value: 0 }, uAsp: { value: 1 }, uFl: { value: 0 }, uExp: { value: 1 }, uRain: { value: 0 }, uBars: { value: 0 } },
   `uniform sampler2D tDiffuse; uniform float uSpd,uHurt,uUnd,uTm,uRay,uAsp,uFl,uExp,uRain,uBars; uniform vec3 uSP; varying vec2 vUv;
   vec3 aces(vec3 x){ x*=.6; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
@@ -167,17 +196,17 @@ const finalM = rays => sm({ tDiffuse: { value: null }, uSpd: { value: 0 }, uHurt
     col*=vec3(1.03,1.,.955); col*=1.-smoothstep(.2,.7,r)*.42; col=mix(col,vec3(.75,.05,.02),uHurt*smoothstep(.08,.5,r)*.7);
     col=pow(max(col,0.),vec3(1./2.2)); gl_FragColor=vec4(col+(h(uv+fract(uTm))-.5)*.016,1.); }`, { RAYS: rays });
 export const post = { u: null, bloom: null };
-let scale = 1, P = null; const fsq = new FullScreenQuad();
+let scale = 1, P = null; export let lean = 0; const fsq = new FullScreenQuad();   // 1 drops street mirrors, 2 drops the mist, before the picture gets blurry
 export function applyQuality() {
   const q = Q(), w = innerWidth || 800, h = innerHeight || 600, dpr = Math.min(devicePixelRatio, q.dpr) * scale, W = Math.max(1, w * dpr | 0), H = Math.max(1, h * dpr | 0);
-  if (P) { P.a.depthTexture.dispose(); for (const k of ['a', 'b', 'ao']) P[k]?.dispose(); P.bloom.dispose(); for (const m of [P.mix, P.fin, P.aoM]) m?.dispose(); P = null; post.u = null; }
+  if (P) { P.a.depthTexture.dispose(); for (const k of ['a', 'b', 'ao', 'vol']) P[k]?.dispose(); P.bloom.dispose(); for (const m of [P.mix, P.fin, P.aoM, P.volM]) m?.dispose(); P = null; post.u = null; }
   renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   if (q.post) {
     const depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType);
-    P = { a: new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: q.msaa, depthTexture }), b: new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false }), ao: q.ao ? new T.WebGLRenderTarget(W >> 1, H >> 1, { depthBuffer: false }) : null, aoM: q.ao ? aoM(q.ao) : null, mix: mixM(q.ao, q.ssr), fin: finalM(q.rays), bloom: new UnrealBloomPass(new T.Vector2(W / 2, H / 2), TOUCH ? .22 : .34, .5, 1.6) };
+    P = { a: new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: q.msaa, depthTexture }), b: new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false }), ao: q.ao ? new T.WebGLRenderTarget(W >> 1, H >> 1, { depthBuffer: false }) : null, aoM: q.ao ? aoM(q.ao) : null, vol: q.vol && lean < 2 ? new T.WebGLRenderTarget(W >> 1, H >> 1, { type: T.HalfFloatType, depthBuffer: false }) : null, volM: q.vol && lean < 2 ? volM(q.vol) : null, mix: mixM(q.ao, q.ssr, q.vol && lean < 2 ? 1 : 0), fin: finalM(q.rays), bloom: new UnrealBloomPass(new T.Vector2(W / 2, H / 2), TOUCH ? .22 : .34, .5, 1.6) };
     P.bloom.setSize(W / 2, H / 2); cam.uPx.value.set(1 / W, 1 / H); cam.tDepth.value = depthTexture; post.u = P.fin.uniforms; post.u.uAsp.value = w / h; post.bloom = P.bloom;
   }
-  const tm = q.post ? T.NoToneMapping : T.ACESFilmicToneMapping;
+  post.vol = !!P?.vol; const tm = q.post ? T.NoToneMapping : T.ACESFilmicToneMapping;
   if (renderer.toneMapping !== tm) { renderer.toneMapping = tm; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
   dispatchEvent(new Event('quality'));
 }
@@ -190,6 +219,7 @@ export function draw() {
   renderer.setRenderTarget(P.a); renderer.clear(); renderer.render(scene, camera); stats.calls = renderer.info.render.calls; stats.tris = renderer.info.render.triangles;
   cam.uP.value.copy(camera.projectionMatrix); cam.uIP.value.copy(camera.projectionMatrixInverse); cam.uCW.value.copy(camera.matrixWorld);
   if (P.ao) { pass(P.aoM, P.ao); P.mix.uniforms.tA.value = P.ao.texture; }
+  if (P.vol) { pass(P.volM, P.vol); P.mix.uniforms.tV.value = P.vol.texture; }
   P.mix.uniforms.tC.value = P.a.texture; pass(P.mix, P.b); P.bloom.render(renderer, null, P.b, 0, false); post.u.tDiffuse.value = P.b.texture; pass(P.fin, null);
 }
 /* Hold the frame rate by trading resolution, a step at a time, instead of dropping whole effects. */
@@ -199,81 +229,10 @@ export function watchFps(dt) {
   if (fa < 2) return;
   fps = fn / fa; fa = fn = 0;
   if (document.hidden) return;
-  if (fps < 42 && scale > .5) { scale = Math.max(.5, scale * .85); applyQuality(); }
+  if (fps < 40 && scale <= .75 && lean < 2) { lean++; applyQuality(); }
+  else if (fps < 42 && scale > .5) { scale = Math.max(.5, scale * .85); applyQuality(); }
   else if (fps > 57 && scale < .8) { scale = Math.min(1, scale * 1.08); applyQuality(); }
 }
-export const resetScale = () => { scale = 1; };
+export const resetScale = () => { scale = 1; lean = 0; };
 
-/* ---------- audio: everything is synthesised ---------- */
-let ctx, master, nb, loops = {}, musicT = 0, chord = 0;
-export const Snd = {
-  start() {
-    if (ctx) { ctx.resume(); return; }
-    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
-    master = ctx.createGain(); master.gain.value = cfg.vol;
-    const c = ctx.createDynamicsCompressor(); master.connect(c); c.connect(ctx.destination);
-    nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = nb.getChannelData(0); let l = 0;
-    for (let i = 0; i < d.length; i++) { l = (l + .04 * (Math.random() * 2 - 1)) / 1.04; d[i] = l * 6; }
-    const loop = (type, f, q) => { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
-      s.buffer = nb; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(); return { fl, g }; };
-    loops.wind = loop('bandpass', 420, .5); loops.jet = loop('lowpass', 200, 1); loops.rain = loop('highpass', 2600, .3); loops.city = loop('lowpass', 210, .7); loops.roar = loop('bandpass', 1300, .8);
-    const osc = (type, ff) => { const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
-      o.type = type; fl.type = 'lowpass'; fl.frequency.value = ff; g.gain.value = 0; o.connect(fl).connect(g).connect(master); o.start(); return { o, fl, g }; };
-    loops.eng = osc('sawtooth', 500); loops.beam = osc('sawtooth', 900); loops.beam.o.frequency.value = 82;
-  },
-  vol(v) { if (master) master.gain.value = v; },
-  pause(p) { if (ctx) p ? ctx.suspend() : ctx.resume(); },
-  set(jet, spd, eng, beam, under) {
-    if (!ctx) return; const t = ctx.currentTime, k = (p, v) => p.setTargetAtTime(v, t, .09);
-    k(loops.roar.g.gain, Math.max(0, jet - .7) * .5); k(loops.jet.g.gain, jet * .5); k(loops.jet.fl.frequency, under ? 140 : 160 + jet * 900);
-    k(loops.wind.g.gain, under ? .02 : .1 + Math.min(spd / 170, 1) * .55); k(loops.wind.fl.frequency, 380 + spd * 7);
-    k(loops.eng.g.gain, eng > 0 ? .1 + eng * .08 : 0); k(loops.eng.o.frequency, 42 + eng * 170); k(loops.eng.fl.frequency, 300 + eng * 1700);
-    k(loops.beam.g.gain, beam * .28);
-  },
-  env(rain, city) { if (!ctx) return; const t = ctx.currentTime; loops.rain.g.gain.setTargetAtTime(rain * .5, t, .6); loops.city.g.gain.setTargetAtTime(city * .32, t, .6); },
-  gate(i) { const f = 523 * Math.pow(2, [0, 2, 4, 7, 9][i % 5] / 12 + (i / 5 | 0) * .5); this.tone('sine', f, f, .35, .16); this.tone('triangle', f * 2, f * 2, .2, .06, .03); },
-  mission() { [[196, 0], [294, .14], [392, .28]].forEach(([f, d]) => { this.tone('sawtooth', f, f, .5, .05, d); this.tone('sine', f / 2, f / 2, .7, .16, d); }); },
-  tone(type, a, b, d, v, del = 0) {
-    if (!ctx) return; const t = ctx.currentTime + del, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g).connect(master); o.start(t); o.stop(t + d + .05);
-  },
-  hiss(d, a, b, v, type = 'bandpass', del = 0) {
-    if (!ctx) return; const t = ctx.currentTime + del, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = nb; s.loop = true; f.type = type; f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(b, t + d);
-    g.gain.setValueAtTime(v * 1.6, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + d);
-  },
-  repulsor() { this.tone('sine', 1900, 380, .16, .16); this.tone('sawtooth', 900, 120, .13, .09); this.hiss(.12, 3200, 700, .3); },
-  gat() { this.tone('square', 900, 260, .05, .07); this.hiss(.06, 3000, 1200, .3); },
-  plasma() { this.tone('sine', 120, 38, .5, .5); this.tone('sawtooth', 500, 60, .4, .16); this.hiss(.4, 1500, 150, .5, 'lowpass'); },
-  missile() { this.hiss(.6, 2200, 300, .5); }, kick() { this.hiss(.35, 500, 3000, .6); this.tone('sine', 200, 70, .25, .3); },
-  hit() { this.tone('triangle', 1500, 900, .05, .12); }, kill() { this.tone('triangle', 900, 1800, .09, .14); },
-  hurt() { this.tone('sawtooth', 150, 45, .25, .25); this.hiss(.2, 900, 200, .5, 'lowpass'); },
-  boom(v = 1) { this.hiss(1.1, 1400, 45, v, 'lowpass'); this.tone('sine', 88, 24, .9, v * .7); },
-  slam() { this.tone('sine', 74, 22, 1.1, .9); this.hiss(.9, 1700, 60, 1, 'lowpass'); this.tone('triangle', 420, 90, .25, .2); },
-  scan() { this.tone('sine', 1400, 260, .9, .16); this.tone('sine', 700, 1400, .5, .06, .25); },
-  found() { [523, 659, 784, 1046].forEach((f, i) => this.tone('sine', f, f, .7, .15, i * .13)); },
-  pick() { this.tone('sine', 880, 1500, .12, .14); }, ui() { this.tone('sine', 700, 950, .06, .1); },
-  step() { this.hiss(.07, 700, 160, .22, 'lowpass'); this.tone('triangle', 170, 90, .05, .07); },
-  thunder(d) { const v = Math.min(1, 320 / d); this.hiss(2.8, 700, 35, v, 'lowpass'); this.hiss(.5, 3000, 200, v * .4); this.tone('sine', 60, 22, 2.4, v * .5, .1); },
-  horn() { const f = rnd(330, 440); this.tone('sawtooth', f, f, .3, .03); this.tone('sawtooth', f * 1.26, f * 1.26, .3, .025); },
-  crashAt(d) { const v = Math.min(1, 16 / Math.max(d, 8)); if (v < .06) return; this.hiss(.4, 1900, 120, v * .7, 'lowpass'); this.tone('square', 190, 60, .16, v * .12); },
-  glass() { this.hiss(.5, 7000, 3200, .22, 'highpass'); for (let i = 0; i < 4; i++) this.tone('sine', rnd(2400, 5200), rnd(2000, 4200), .12, .03, i * .04); },
-  suitUp() { [0, .16, .3, .42, .55].forEach((d, i) => { this.tone('square', 190 + i * 60, 90, .07, .06, d); this.hiss(.09, 2400, 700, .3, 'bandpass', d); }); this.tone('sine', 60, 420, 1.1, .16, .5); },
-  servo(v = .05) { this.tone('triangle', rnd(300, 420), rnd(520, 700), .13, v); },
-  splash() { this.hiss(.6, 2600, 300, .6); }, warn() { this.tone('square', 620, 620, .08, .05); this.tone('square', 620, 620, .08, .05, .14); },
-  crash() { this.hiss(.5, 1800, 90, .9, 'lowpass'); this.tone('square', 160, 45, .25, .2); },
-  music(dt, heat) {                               // slow pads; a pulse appears when machines hunt you
-    if (!ctx) return; musicT -= dt; if (musicT > 0) return;
-    const C = [[110, 164.8, 261.6, 329.6], [87.3, 174.6, 220, 329.6], [130.8, 196, 246.9, 392], [98, 146.8, 246.9, 293.7]][chord++ % 4]; musicT = 7.5;
-    const t = ctx.currentTime;
-    C.forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(), fl = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = rnd(-7, 7);
-      fl.type = 'lowpass'; fl.frequency.setValueAtTime(220, t); fl.frequency.linearRampToValueAtTime(620 + heat * 900, t + 4); fl.frequency.linearRampToValueAtTime(200, t + 9);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.028, t + 2.6); g.gain.linearRampToValueAtTime(0, t + 9.5);
-      o.connect(fl).connect(g).connect(master); o.start(t + i * .05); o.stop(t + 9.7); });
-    const sc = [1, 1.5, 2, 2.5, 3, 4]; if (heat <= .3) for (let k = 0; k < 8; k++) { if (Math.random() < .55) this.tone('sine', C[0] * sc[(k * 2 + chord) % 6] * 2, C[0] * sc[(k * 2 + chord) % 6] * 2, 1.4, .022, k * .93); }
-    if (heat > .3) for (let k = 0; k < 16; k++) { if (k % 2 === 0) this.tone('sine', 130, 38, .22, .42 * heat, k * .468); if (k % 4 === 2) this.hiss(.16, 2400, 900, .28 * heat, 'bandpass', k * .468); this.hiss(.04, 8000, 6000, .1 * heat, 'highpass', k * .468 + .234); if (k % 8 === 0) { this.tone('sawtooth', C[1] * 2, C[1] * 2, .5, .04 * heat, k * .468); this.tone('sawtooth', C[2] * 2, C[2] * 2, .5, .03 * heat, k * .468); } }
-    if (heat > .3) for (let k = 0; k < 16; k++) this.tone('triangle', C[0] / (k % 4 === 3 ? 1 : 2) * 1.0, C[0] / 2.2, .2, .13 * heat, k * .468);
-  }
-};
+export { Snd } from './audio.js';

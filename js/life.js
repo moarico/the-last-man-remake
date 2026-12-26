@@ -28,10 +28,13 @@ export const lifeMat = std({ vertexColors: true, metalness: .35, roughness: .34 
 #ifdef WALK
  { float lb=aB.x, ph=aG.x, sp=aG.y; if(lb>.5){ float leg=step(lb,2.5), sg=mod(lb,2.)<.5?1.:-1.; float a=sin(ph)*sg*(leg>.5?1.:-.8)*min(sp*.42,.95); if(leg<.5&&sp>3.) a+=2.6; float py=leg>.5?.88:1.42; float y=transformed.y-py, z=transformed.z; transformed.y=py+y*cos(a)-z*sin(a); transformed.z=y*sin(a)+z*cos(a); } transformed.y+=abs(cos(ph))*.04*min(sp,1.); }
 #endif`);
-  s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nvarying float vKd;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vKd>8.5?ROUGH:.5;').replace('#include <emissivemap_fragment>', 'if(vKd>7.5&&vKd<8.5) totalEmissiveRadiance=vColor*(.25+uNight*5.+uWet*1.5);');
+  s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nvarying float vKd;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vKd>8.5?ROUGH:.5;').replace('#include <emissivemap_fragment>', 'if(vKd>7.5&&vKd<8.5) totalEmissiveRadiance=vColor*(.25+uNight*5.+uWet*1.5);').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#ifdef WALK
+ { float sk=smoothstep(1.25,1.6,vColor.r/max(vColor.b,.01))*step(.12,vColor.r), nl=dot(normal,normalize((viewMatrix*vec4(uSun,0.)).xyz)); reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.3,.16)*uSunC*sk*.16*smoothstep(-.55,.05,nl)*(1.-smoothstep(.05,.6,nl)); }   // skin: red light bleeding past the shadow edge
+#endif`);
 }, 'life');
-lifeMat.defines = { ...lifeMat.defines, ROUGH: '.28' };
-const walkMat = std({ vertexColors: true, metalness: 0, roughness: .8 }, lifeMat.onBeforeCompile, 'walk'); walkMat.onBeforeCompile = lifeMat.onBeforeCompile; walkMat.defines = { ...walkMat.defines, ROUGH: '.85', WALK: '' };
+lifeMat.defines = { ...lifeMat.defines, ROUGH: '.28', RIM: '.4' };
+const walkMat = std({ vertexColors: true, metalness: 0, roughness: .8 }, lifeMat.onBeforeCompile, 'walk'); walkMat.onBeforeCompile = lifeMat.onBeforeCompile; walkMat.defines = { ...walkMat.defines, ROUGH: '.85', WALK: '', RIM: '.3' };
 const O = new T.Object3D(), a = V(), b = V();
 const inst = (g, n, m = lifeMat, sh = true) => { const I = new T.InstancedMesh(g, m, n); I.setColorAt(0, new T.Color(1, 1, 1)); I.instanceMatrix.setUsage(T.DynamicDrawUsage); I.castShadow = sh; I.receiveShadow = true; I.frustumCulled = false; I.count = 0; scene.add(I); return I; };
 

@@ -8,7 +8,7 @@ Serve the folder with any static web server and open `index.html`. There is no b
 
     npx serve .
 
-It works with keyboard and mouse, touch, or a gamepad. The controls are listed on the title screen. Progress is saved in the browser.
+It works with keyboard and mouse, touch, or a gamepad. Hold Shift (LT on a controller, the Boost button on touch) and you fly where you look; let go to glide, pull back to brake. The rest of the controls are listed on the title screen. Progress is saved in the browser.
 
 ## How it plays
 
@@ -22,6 +22,7 @@ It works with keyboard and mouse, touch, or a gamepad. The controls are listed o
 | File | What it does |
 | --- | --- |
 | `js/game.js` | Player, camera, weapons, input, main loop |
+| `js/audio.js` | Every sound and the score, synthesised live |
 | `js/lair.js` | The lair, the suit-up scene, the hidden vault |
 | `js/hulk.js` | The giant armour |
 | `js/suit.js`, `js/tony.js` | The suit and the pilot: models, poses, paint |

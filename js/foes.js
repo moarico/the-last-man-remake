@@ -3,7 +3,7 @@ import { T, V, rnd, clamp, lerp, damp, sstep, ground, scene, std, air, Snd, CITY
 import { Geo, ray, near, floorAt } from './space.js';
 import * as F from './fx.js';
 
-const shell = std({ vertexColors: true, metalness: .75, roughness: .42 }), eyeM = air(new T.MeshBasicMaterial({ color: new T.Color(9, .9, .25) })), coreM = air(new T.MeshBasicMaterial({ color: new T.Color(8, 2.2, .5) }));
+const shell = std({ vertexColors: true, metalness: .75, roughness: .42 }); shell.defines = { ...shell.defines, RIM: '.8' }; const eyeM = air(new T.MeshBasicMaterial({ color: new T.Color(9, .9, .25) })), coreM = air(new T.MeshBasicMaterial({ color: new T.Color(8, 2.2, .5) }));
 const D = [.11, .115, .125], M = [.26, .27, .28], O = [.46, .19, .06], K = [.04, .04, .045];
 const mesh = (g, m = shell) => { const q = new T.Mesh(g instanceof Geo ? g.build() : g, m); q.castShadow = true; return q; };
 const ball = (r, m = eyeM) => new T.Mesh(new T.SphereGeometry(r, 14, 10), m);
