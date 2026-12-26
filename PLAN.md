@@ -17,6 +17,31 @@ You are Tony Stark. Five villains have each taken over a part of the city. There
 6. **It has to look like a film** whenever you stop.
 7. **There is always something to do** on the street you are on.
 
+### 2.1 What real players complain about, and what this game does about it
+From 1,256 thumbs-down Steam reviews of 21 action, superhero, mech and flying games, plus 314 player reviews of Iron Man VR, Marvel's Avengers, Anthem, Iron Man 2 and Superman Returns. The counts are how many of the 1,256 mention it. A computer counted them by keyword, so they are rough.
+
+| Complaint | How many | What this game does |
+|---|---|---|
+| Bugs and crashes | 275 | Every step is played through and fixed before anything new is added |
+| Boring or empty | 164 | Something to do on every street, no filler jobs |
+| Grinding, loot, shops | 162 | None. No random drops, no "0.085% better" gun, nothing to buy |
+| Same thing over and over | 158 | No two fights use the same mix, place and turn |
+| Runs badly | 148 | Speed is checked at every step, not at the end |
+| Characters talk too much | 115 | The helmet voice is short, never repeats close together, and can be turned down |
+| Forced into something else (car, stealth, button-prompt scenes) | 83 | Never. Any suit can finish any fight |
+| Hit without a chance, stuck being knocked about | 71 | You can't be knocked down twice in a row. A dodge always gets you out |
+| Camera | 42 | Its own rules, section 4.10 |
+| Bad controls | 38 | Every button can be changed, mouse steering from day one |
+| Enemies that just soak up damage | 35 | Tough enemies fall apart in stages, so you always see progress |
+
+**What they said, in their words**
+- Iron Man VR: "I finally became Iron Man. Unfortunately, I only saw mostly drones." So people in armour and big machines come first, and drones are a small part.
+- Megaton Rainfall: "The flying is awesome, but it lacks activity." So fights happen in the air, not only at the end of a flight.
+- Megaton Rainfall: it gives you superpowers, "then makes them too dangerous to use". So you are never punished for using your power.
+- Daemon X Machina: "weapons feel nearly identical to each other". So every attack must pass the test in section 4.9.
+- Devil May Cry 5: combos "don't even work on most enemies". So **every** enemy reacts to **every** attack. Big ones stagger, bend and lose parts instead of flying up.
+- Iron Man 2: "I would get locked on to stuff in the distance while trying to kill enemies right next to me." So aim picks who you are facing and who is close.
+
 ## 3. Flying
 **Feel:** a heavy machine thrown through the sky, not a floating camera.
 - **Take-off:** the harder you press, the bigger the launch. Dust, a dent in the ground, and your stomach drops.
@@ -152,6 +177,19 @@ When an enemy is about to break you can end it. The ending depends on the suit, 
 
 **The test for each attack:** does it look different, sound different, and do a job no other attack does? If not, it is cut.
 
+### 4.10 Camera and aiming
+Players of Bayonetta and Metal Gear Rising call the camera the hardest enemy in the game.
+- It never gets stuck in a wall or corner. Walls between you and it fade away.
+- It pulls back when more enemies join, so you can see who is about to attack.
+- It never spins by itself. You are always in charge, except in a short ending you can skip.
+- Aim prefers whoever you are facing, then whoever is closest. Never something far away.
+
+### 4.11 Not too much at once
+Players also complain about having too many special attacks and one correct way to kill each enemy.
+- Each suit starts with **four** attacks. New ones open up as you use it, one at a time.
+- Every attack works on every enemy. Some work better, but there is never only one answer.
+- You are never out of attacks, and nothing makes you wait.
+
 ## 5. The suits
 All five are free from the start. You can swap in the middle of a fight: the new suit arrives and takes the old one's place.
 
@@ -168,23 +206,24 @@ Each has its own walk, landing, helmet screen, voice lines and sounds.
 **Building:** boss tech changes what an attack *does*, never "+5% damage". Examples: Thunderclap also freezes, the Tripwire carries lightning, Car Gloves explode when they break. A suit only has room for so much, so you choose.
 
 ## 6. Enemies
-Each one asks a different question. Every suit has an answer, and it is never the same answer.
+Each one asks a different question. Every suit has good answers, but anything can win.
 
-| Enemy | What it does | Its warning | What works |
+| Enemy | What it does | Its warning | What works best |
 |---|---|---|---|
-| Swarm | Small ones that join into shapes | They bunch up and glow | Hit the whole group: Thunderclap, Airburst, Fan, Magnet Mine |
+| Swarm (rare) | Small ones that join into shapes | They bunch up and glow | Hit the whole group: Thunderclap, Airburst, Fan, Magnet Mine |
 | Trooper | Rifle, moves in pairs | Gun lights up | Anything. Great to throw |
 | Wall | Huge shield, protects others | Shield slams down | Crush it, pin it or slip behind |
 | Jet hunter | Chases you | Engine flares before it rams | Tripwire, Hot Palm, Whip Hook |
 | Sniper | One huge shot from far away | Bright line, rising hum | Bank Shot, Drop Mortar, Drop Kill |
 | Bomber | Drops on streets and people | Doors open | Turn the bombs around with Shove, or catch them |
-| Walker | Stomps, too heavy to launch | Leg lifts, cannon glows | Take the legs first. Hulkbuster just hits it |
+| Walker | Stomps, very heavy | Leg lifts, cannon glows | Every hit bends a leg. Bring it to its knees, or let the Hulkbuster hit it |
 | Leech | Sticks to you and steals power | Clicking sound | Slam your back into a wall, Steam Vent |
 | Rival armour | Fights and flies like you | Copies your stance | Mix your attacks. It learns the ones you repeat |
 
 **Fair-fight rules**
 - Every attack has a warning you can see and hear: about 0.4 s for small ones, 0.8-1.2 s for big ones*.
 - Warning times never change in the middle of a fight, because players learn them.
+- You can't be knocked down twice in a row, and a dodge always breaks you out.
 - Only about three attack at once*. The rest move, taunt and take position.
 - Enemies you can't see make a sound and show an arrow before they fire.
 - After a big attack they are open for a moment. That is your turn.
@@ -200,13 +239,13 @@ Same five steps, different every time:
 Fights never drip one drone at a time, and between fights the streets have small things to find and stop.
 
 ## 8. The bosses
-Each has three stages with **new moves**, not just more health. New moves are shown safely once before they can hurt you. After each win: a big ending, the area freed, new tech.
+Each has three stages with **new moves**, not just more health. New moves are shown safely once before they can hurt you. If you lose, you restart at the stage you reached, not at the beginning. Any suit can beat any boss. After each win: a big ending, the area freed, new tech.
 
-1. **Iron Monger, the harbour.** Three times your size. *Stage 1:* too heavy to launch, so you use cranes and containers on him. *Stage 2:* his armour splits and you take him apart piece by piece. *Stage 3:* he drags you into the sky until his joints freeze, and you break them.
+1. **Iron Monger, the harbour.** Three times your size. *Stage 1:* your hits stagger him, and cranes and containers hurt him most. *Stage 2:* his armour splits and you take him apart piece by piece. *Stage 3:* he drags you into the sky until his joints freeze, and you break them.
 2. **Whiplash, the race track.** A duel on foot. *Stage 1:* his whips wrap around whatever you guard with. *Stage 2:* he cuts race cars in half as they pass, and you use the pieces. *Stage 3:* lights out, only the whips glow.
-3. **Crimson Dynamo, the power station.** *Stage 1:* he drinks power from the towers, so you turn them against him. *Stage 2:* the floor is live, so everything happens in the air. *Stage 3:* he feeds on your power too, so you must win without your Super.
+3. **Crimson Dynamo, the power station.** *Stage 1:* he drinks power from the towers, so you turn them against him. *Stage 2:* the floor is live, so everything happens in the air. *Stage 3:* he tries to drain your power, and mixing your attacks breaks his grip.
 4. **The Flying Fortress, above the clouds.** *Stage 1:* fight across the outside in the wind. *Stage 2:* tear through it from room to room. *Stage 3:* it is going down, and you choose where.
-5. **The Rampage, downtown.** A living giant that only the Hulkbuster can hold. A wrestling match through the whole district.
+5. **The Rampage, downtown.** A living giant. The Hulkbuster can wrestle it through the whole district, and the other suits climb it, trip it and bring buildings down on it.
 6. **Last: Ultron, in your own tower.** He wears your suits and uses **your** attacks, starting with the ones you used most. You swap suits as he breaks them.
 
 ## 9. The suit-up
@@ -433,21 +472,29 @@ You play each step and say yes before I start the next.
 - Look things up before building each part, not after.
 - Nothing goes on your page that I haven't played and looked at up close first.
 - If you say a part is bad, it is redone before anything new is added.
+- Before each step I read more player reviews about that exact part.
 - I say what I couldn't test. That is always: how it feels, how it sounds, and speed on your real devices.
 
 ## 16. Where this came from
-- Flying praised, being grounded hated: [PC Gamer](https://www.pcgamer.com/au/flying-makes-anthem-fun-even-if-the-rest-isnt-always-great/) and [EGM](https://egmnow.com/anthem-review/) on Anthem.
-- Same enemies, empty areas, no challenge: [Iron Man 2 reviews](https://en.wikipedia.org/wiki/Iron_Man_2_(video_game)).
-- Slams, grabs, limited suit space: [EA's Iron Man preview](https://www.gamescreed.com/news/ea-iron-man-gameplay-reveal).
-- A real city, very different suits, a villain that matters: [a fan wishlist](https://www.onlycomicuniverse.com/eas-iron-man-game-wishlist-top-10/).
-- Weapons from the films and comics: [Mark 50](https://ironman.fandom.com/wiki/Mark_50), [Mark 85](https://ironman.fandom.com/wiki/Mark_85), [film armours](https://en.wikipedia.org/wiki/Iron_Man%27s_armor_(Marvel_Cinematic_Universe)) and [comic armours](https://en.wikipedia.org/wiki/Iron_Man%27s_armor).
-- Launching, air fights and swapping mid-combo: [Bayonetta review](https://tiltingatpixels.com/post/Bayonetta/) and [weapon switching in action games](https://www.gamedeveloper.com/design/weapon-switching---quality-or-quantity-).
-- His attacks in other games: [Marvel's Avengers](https://game8.co/games/Marvels-Avengers/archives/296682) and [Marvel Rivals](https://www.thegamer.com/marvel-rivals-iron-man-hero-abilities-overview-guide/).
-- Which suit-ups people love and why: [Game Rant's ranking](https://gamerant.com/mcu-best-iron-man-suit-up-scenes-ranked/).
-- Warnings before attacks: [Mike Stout](http://www.chaoticstupid.com/enemy-attacks-and-telegraphing/). Boss structure: [Mike Stout](https://www.gamedeveloper.com/design/boss-battle-design-and-structure), [Hero Concept](https://heroconcept.com/mayhem-brawler-developer-diary-5-boss-design/), [Choost Games](https://choostgames.com/blog/what-makes-a-good-boss-fight/).
-- Metal, paint and wear on the film armour: [CGW](https://www.cgw.com/Publications/CGW/2008/Volume-31-Issue-5-May-2008-/Power-Suits.aspx) and [Filmofilia](https://www.filmofilia.com/iron-man-paint-digital-armor-231116/).
-- Helmet screen: [Jayse Hansen interview](https://www.pushing-pixels.org/2012/06/01/the-craft-of-screen-graphics-and-movie-user-interfaces-conversation-with-jayse-hansen.html) and [HUDS+GUIS](https://www.hudsandguis.com/home/2013/05/15/the-avengers).
-- Effects in three parts: [80 Level](https://80.lv/articles/creating-realistic-vfx-in-ue4). Fuel against gas explosions: [PC Gamer](https://www.pcgamer.com/how-great-game-explosions-are-made/).
-- Free real materials, skies and models: [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com).
-- Freeze and shake numbers: [game feel notes](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/game-feel/SKILL.md).
-- **Couldn't use:** Reddit and several game sites are blocked for me, and I can't watch YouTube. I found nothing on how the film's sounds were made.
+**Player reviews**
+- Steam, 1,256 thumbs-down reviews, about 60 from each of 21 games: Marvel's Avengers, Marvel Rivals, Spider-Man, Arkham Knight, Arkham City, Gotham Knights, Suicide Squad, Guardians of the Galaxy, Megaton Rainfall, Devil May Cry 5, Bayonetta, Metal Gear Rising, Armored Core VI, Daemon X Machina, Just Cause 3, Saints Row IV, Warframe, Hi-Fi RUSH, DOOM Eternal, Superflight and Prototype.
+- Metacritic, 314 player reviews: Anthem 141, Marvel's Avengers 98, Iron Man VR 53, Iron Man 2 13, Superman Returns 9.
+- All of them were searched for themes. I read parts of about 200 myself.
+
+**Pages I read**
+- Flying in Anthem: [PC Gamer](https://www.pcgamer.com/au/flying-makes-anthem-fun-even-if-the-rest-isnt-always-great/).
+- [Iron Man 2](https://en.wikipedia.org/wiki/Iron_Man_2_(video_game)), what critics said.
+- EA's new Iron Man: [GamesCreed](https://www.gamescreed.com/news/ea-iron-man-gameplay-reveal).
+- [A fan wishlist](https://www.onlycomicuniverse.com/eas-iron-man-game-wishlist-top-10/) and [a GTA 5 Iron Man mod](https://www.gta5-mods.com/scripts/ironman-by-tamed-mods).
+- Which suit-ups people love: [Game Rant](https://gamerant.com/mcu-best-iron-man-suit-up-scenes-ranked/).
+- Attack warnings and bosses: [Mike Stout](http://www.chaoticstupid.com/enemy-attacks-and-telegraphing/), [Mike Stout again](https://www.gamedeveloper.com/design/boss-battle-design-and-structure), [Hero Concept](https://heroconcept.com/mayhem-brawler-developer-diary-5-boss-design/), [Choost Games](https://choostgames.com/blog/what-makes-a-good-boss-fight/).
+- Film armour: [CGW](https://www.cgw.com/Publications/CGW/2008/Volume-31-Issue-5-May-2008-/Power-Suits.aspx), [Filmofilia](https://www.filmofilia.com/iron-man-paint-digital-armor-231116/).
+- Helmet screen: [Jayse Hansen interview](https://www.pushing-pixels.org/2012/06/01/the-craft-of-screen-graphics-and-movie-user-interfaces-conversation-with-jayse-hansen.html), [HUDS+GUIS](https://www.hudsandguis.com/home/2013/05/15/the-avengers).
+- Effects: [80 Level](https://80.lv/articles/creating-realistic-vfx-in-ue4), [game feel notes](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/main/skills/disciplines/game-feel/SKILL.md), and part of [PC Gamer on explosions](https://www.pcgamer.com/how-great-game-explosions-are-made/).
+- Armours in the [films](https://en.wikipedia.org/wiki/Iron_Man%27s_armor_(Marvel_Cinematic_Universe)) and [comics](https://en.wikipedia.org/wiki/Iron_Man%27s_armor), the first part of each page.
+
+**Only seen as a search summary, not read:** [EGM on Anthem](https://egmnow.com/anthem-review/), [Mark 50](https://ironman.fandom.com/wiki/Mark_50) and [Mark 85](https://ironman.fandom.com/wiki/Mark_85) weapons, [Bayonetta review](https://tiltingatpixels.com/post/Bayonetta/), [weapon switching](https://www.gamedeveloper.com/design/weapon-switching---quality-or-quantity-), and his moves in [Marvel's Avengers](https://game8.co/games/Marvels-Avengers/archives/296682) and [Marvel Rivals](https://www.thegamer.com/marvel-rivals-iron-man-hero-abilities-overview-guide/).
+
+**Free real materials:** [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com).
+
+**Couldn't use:** Reddit is blocked for me, I can't watch YouTube, and I found nothing on how the film's sounds were made.
