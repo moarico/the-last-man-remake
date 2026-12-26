@@ -42,10 +42,10 @@ function weigh(x, y, out) {                        // which plates follow which 
 /* Every armour in the collection is the same model in its own paint, with its own strengths. */
 export const VARIANTS = [
   { id: 'mk7', n: 'Mark VII', t: 'The all-rounder', cost: 0, base: 1, a: [1, 1, 1], b: [1, 1, 1], hp: 1, dmg: 1, spd: 1, en: 1, msl: 0 },
-  { id: 'night', n: 'Midnight', t: 'Fast and hard to spot', cost: 300, a: [.022, .025, .034], b: [.05, .3, .42], rough: 1.25, lit: [1, 4.4, 5.6], hp: .85, dmg: 1, spd: 1.22, en: 1.1, msl: 0, stealth: .5 },
-  { id: 'cent', n: 'Centurion', t: 'Thick plates, heavy slam', cost: 650, a: [.5, .035, .03], b: [.62, .64, .68], rough: .8, hp: 1.6, dmg: 1.1, spd: .96, en: 1, msl: 0, slam: 2 },
-  { id: 'arse', n: 'Arsenal', t: 'Missiles, and more missiles', cost: 1100, a: [.2, .215, .235], b: [.055, .06, .068], rough: 1.05, lit: [5.6, 1.2, .5], hp: 1.35, dmg: 1.2, spd: .95, en: 1, msl: 8 },
-  { id: 'gold', n: 'Goldheart', t: 'A reactor that never sleeps', cost: 1800, a: [.78, .5, .13], b: [.34, .03, .025], rough: .72, hp: 1.1, dmg: 1.35, spd: 1.1, en: 1.8, msl: 2 }
+  { id: 'night', n: 'Midnight', t: 'Fast and hard to spot', cost: 0, a: [.022, .025, .034], b: [.05, .3, .42], rough: 1.25, lit: [1, 4.4, 5.6], hp: .85, dmg: 1, spd: 1.22, en: 1.1, msl: 0, stealth: .5 },
+  { id: 'cent', n: 'Centurion', t: 'Thick plates, heavy slam', cost: 0, a: [.5, .035, .03], b: [.62, .64, .68], rough: .8, hp: 1.6, dmg: 1.1, spd: .96, en: 1, msl: 0, slam: 2 },
+  { id: 'arse', n: 'Arsenal', t: 'Missiles, and more missiles', cost: 0, a: [.2, .215, .235], b: [.055, .06, .068], rough: 1.05, lit: [5.6, 1.2, .5], hp: 1.35, dmg: 1.2, spd: .95, en: 1, msl: 8 },
+  { id: 'gold', n: 'Goldheart', t: 'A reactor that never sleeps', cost: 0, a: [.78, .5, .13], b: [.34, .03, .025], rough: .72, hp: 1.1, dmg: 1.35, spd: 1.1, en: 1.8, msl: 2 }
 ];
 export const asm = { uAsm: { value: 1 }, uSpread: { value: 1 } }, off = { uCore: { value: 0 }, uJet: { value: 0 }, uPL: { value: 0 }, uPR: { value: 0 }, uChar: { value: 0 } };
 export function suitMat(v, GL, asm_ = asm) { const { map, mr, em } = suit.tex;
