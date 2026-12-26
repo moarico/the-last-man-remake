@@ -103,8 +103,9 @@ vec3 skyBase(vec3 d){ float h=max(d.y,0.), s=max(dot(d,uSun),0.);
 vec4 clouds(vec3 d){ if(d.y<.012) return vec4(0.); vec2 u=vec2(atan(d.z,d.x)*.1591549+.5,sqrt((d.y-.01)/.99)); return mix(texture2D(uCl0,u),texture2D(uCl1,u),uClM); }
 /* Light focused by a moving water surface into bright, wandering threads. */
 float caustic(vec2 q){ vec2 p=mod(q*6.2831853,6.2831853)-250., i=p; float c=1.; for(int n=0;n<4;n++){ float t=uT*.55*(1.-3.5/float(n+1)); i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x)); c+=1./length(vec2(p.x/(sin(i.x+t)/.005),p.y/(cos(i.y+t)/.005))); } c=1.17-pow(c*.25,1.4); return min(pow(abs(c),8.),2.5); }
+vec3 deep(vec3 r){ float u=clamp(r.y*.5+.5,0.,1.); vec3 c=mix(vec3(.004,.03,.045),vec3(.02,.12,.135),smoothstep(.2,.75,u))+vec3(.05,.17,.16)*pow(u,7.); c+=uSunC*vec3(.004,.02,.018)*pow(max(dot(r,uSun),0.),5.); return c*(1.-uNight*.62); }
 vec3 airFog(vec3 col, vec3 wp, vec3 cam){ vec3 v=wp-cam; float d=length(v); vec3 r=v/max(d,.001);
-  if(uUnder>.5){ return mix(col*vec3(.45,.8,.85),vec3(.012,.085,.1)*(1.-uNight*.7),1.-exp(-d*.03)); }
+  if(uUnder>.5){ return mix(col*vec3(.45,.8,.85),deep(r),1.-exp(-d*.024)); }
   float a=1.-exp(-d*uDens*mix(1.5,.5,clamp(max(wp.y,cam.y*.6)/200.,0.,1.)));
   vec3 f=mix(mix(uHor,uZen,.18)*.88,uHaze,pow(max(dot(r,uSun),0.),6.)*.55)+uBolt*.06; a=1.-(1.-a)*exp(-min(d,400.)*uMa*exp(-max(min(wp.y,cam.y)-3.,0.)*.09)); return mix(col,f,a); }`;
 /* Swap three's fog for one that glows toward the sun, thins with altitude and turns teal underwater. */
@@ -178,7 +179,7 @@ const mixM = (ao, ssr, vol) => sm({ ...cam, ...G, tC: { value: null }, tA: { val
   #endif
   gl_FragColor=vec4(min(col,vec3(5.)),1.); }`, { AO: ao, SSR: ssr, VOL: vol });
 const finalM = rays => sm({ tDiffuse: { value: null }, uSpd: { value: 0 }, uHurt: { value: 0 }, uUnd: { value: 0 }, uTm: { value: 0 }, uSP: { value: new T.Vector3() }, uRay: { value: 0 }, uAsp: { value: 1 }, uFl: { value: 0 }, uExp: { value: 1 }, uRain: { value: 0 }, uBars: { value: 0 } },
-  `uniform sampler2D tDiffuse; uniform float uSpd,uHurt,uUnd,uTm,uRay,uAsp,uFl,uExp,uRain,uBars; uniform vec3 uSP; varying vec2 vUv;
+  `uniform sampler2D tDiffuse; uniform float uSpd,uHurt,uUnd,uTm,uRay,uAsp,uFl,uExp,uRain,uBars; uniform vec3 uSP; varying vec2 vUv; float rh(float n){ return fract(sin(mod(n,20.)*127.1+3.)*4375.5); } float rn(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(rh(i),rh(i+1.),f); }
   vec3 aces(vec3 x){ x*=.6; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
   float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
   void main(){ if(abs(vUv.y-.5)>.5-uBars*.11){ gl_FragColor=vec4(0.,0.,0.,1.); return; } vec2 uv=vUv, c=uv-.5; float r=dot(c,c);
@@ -188,8 +189,8 @@ const finalM = rays => sm({ tDiffuse: { value: null }, uSpd: { value: 0 }, uHurt
     if(s>.006){ float n=h(uv+fract(uTm)); vec3 a=vec3(0.); for(int i=0;i<10;i++){ a+=texture2D(tDiffuse,uv-c*(float(i)+n*.7)*s*.019).rgb; } col=mix(col,a/10.,smoothstep(.006,.05,s)); }
     else { vec2 o=c*r*(.0016+uHurt*.03); col.r=mix(col.r,texture2D(tDiffuse,uv+o).r,.6); col.b=mix(col.b,texture2D(tDiffuse,uv-o).b,.6); }
     #if RAYS>0
-    if(uRay>.01){ vec2 d=(uSP.xy-uv)/float(RAYS)*.8; vec2 p=uv+d*h(uv*1.7+fract(uTm)); float w=1.; vec3 a=vec3(0.);
-      for(int i=0;i<RAYS;i++){ vec3 q=min(texture2D(tDiffuse,p).rgb,vec3(5.)); vec2 e=(p-uSP.xy)*vec2(uAsp,1.); a+=q*step(abs(p.x-.5),.5)*step(abs(p.y-.5),.5)*smoothstep(1.5,3.4,dot(q,vec3(.33)))*w*exp(-dot(e,e)*26.); w*=.95; p+=d; } col+=a/float(RAYS)*uRay*vec3(1.,.88,.7)*.7;
+    if(uRay>.01){ vec2 d=(uSP.xy-uv)/float(RAYS)*.8; vec2 p=uv+d*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584)))); float w=1.; vec3 a=vec3(0.);
+      for(int i=0;i<RAYS;i++){ vec3 q=min(texture2D(tDiffuse,p).rgb,vec3(5.)); vec2 e=(p-uSP.xy)*vec2(uAsp,1.); a+=q*step(abs(p.x-.5),.5)*step(abs(p.y-.5),.5)*smoothstep(1.5,3.4,dot(q,vec3(.33)))*w*exp(-dot(e,e)*30.); w*=.965; p+=d; } a/=float(RAYS); vec2 e0=(uv-uSP.xy)*vec2(uAsp,1.); float an=atan(e0.y,e0.x)*3.1831, rl=length(e0), tw=uTm*.09; float bm=rn(an*2.+tw)*.5+rn(an*5.-tw*1.7)*.32+rn(an*13.+tw)*.18; bm=smoothstep(.3,.78,bm); a*=2.2; a=a/(1.+dot(a,vec3(.5)))*exp(-rl*1.3); a*=mix(.8,.1+1.9*bm,smoothstep(.02,.16,rl)); float vs=0.; for(int i=0;i<5;i++){ vec2 q=uSP.xy+(i==4?vec2(0.):vec2(i<2?.007:-.007,i==0||i==2?.01:-.01)); vs+=smoothstep(1.2,2.6,dot(texture2D(tDiffuse,clamp(q,.001,.999)).rgb,vec3(.33))); } a+=vec3(.9,.95,1.)*vs*.2*exp(-rl*4.2)*(.1+1.1*bm)*smoothstep(.0,.07,rl)*.42; col+=a*uRay*vec3(1.,.9,.74)*.62;
       vec2 fd=uSP.xy-.5; for(int i=1;i<5;i++){ vec2 q=(uv-(.5-fd*(float(i)*.42-.5)))*vec2(uAsp,1.); float z=.018+float(i)*.012; col+=smoothstep(z,z*.7,length(q))*uRay*vec3(.05,.07,.1)*(i==2?vec3(1.4,.8,.5):vec3(1.))*.45; } }
     #endif
     col=aces((col+uFl)*uExp); float l=dot(col,vec3(.3,.59,.11)); col=mix(vec3(l),col,1.07); col=mix(col,col*col*(3.-2.*col),.32);
