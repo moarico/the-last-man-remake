@@ -50,3 +50,8 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 18px;font-size:
 [data-t=bombs]{--r:68px;--b:210px}
 [data-t=hulk]{--r:2px;--b:234px}#touch [data-t=hulk]{background:#8a1510d0;border-color:#ffc24a;color:#ffe3a8;font-weight:800}
 @media(max-height:480px){#touch [data-t=car]{left:calc(max(24px,env(safe-area-inset-left)) + 136px);--b:146px}}
+
+.inlair #touch button:not([data-t=car]):not([data-t=pause]){display:none}
+@media(pointer:coarse){body:not(.cine) #prompt{bottom:auto;top:176px;font-size:20px}}
+@media(pointer:coarse) and (max-height:480px){body:not(.cine) #prompt{top:62px;font-size:18px}}
+@media(max-height:480px){#pause #resume.main{position:fixed;z-index:6;top:max(12px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));bottom:auto;margin:0}#pause .set,.sheet .set{margin-top:30px}}
