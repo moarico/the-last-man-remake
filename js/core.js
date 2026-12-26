@@ -145,12 +145,12 @@ export const std = (o, patch, key) => air(new T.MeshStandardMaterial(o), patch, 
 const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
 const DEPTH = `uniform sampler2D tDepth; uniform mat4 uIP,uP; uniform vec2 uPx; varying vec2 vUv;
   float h(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
-  vec3 vpos(vec2 u){ vec4 q=uIP*vec4(vec3(u,texture2D(tDepth,u).r)*2.-1.,1.); return q.xyz/q.w; }
+  vec3 vpos(vec2 u){ u=(floor(u/uPx+.001)+.5)*uPx; vec4 q=uIP*vec4(vec3(u,texture2D(tDepth,u).r)*2.-1.,1.); return q.xyz/q.w; }
   vec3 vnor(vec2 u,vec3 p){ vec3 a=vpos(u+vec2(uPx.x,0.))-p,b=p-vpos(u-vec2(uPx.x,0.)),c=vpos(u+vec2(0.,uPx.y))-p,d=p-vpos(u-vec2(0.,uPx.y)); return normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d)); }`;
 const sm = (u, f, d) => new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, defines: d, depthTest: false, depthWrite: false });
 const cam = { uIP: { value: new T.Matrix4() }, uP: { value: new T.Matrix4() }, uPx: { value: new T.Vector2() }, tDepth: { value: null }, uCW: { value: new T.Matrix4() } };
 const aoM = n => sm({ ...cam }, `${DEPTH} void main(){ if(texture2D(tDepth,vUv).r>.99999){ gl_FragColor=vec4(1.); return; } vec3 p=vpos(vUv),n=vnor(vUv,p); float R=clamp(-p.z*.05,.5,4.5), o=0., r0=h(gl_FragCoord.xy)*6.283;
-  for(int i=0;i<N;i++){ float f=(float(i)+.5)/float(N), a=r0+float(i)*2.39996; vec3 s=vec3(cos(a),sin(a),0.)*sqrt(f); s=s-n*dot(s,n)+n*(.25+.6*f); float Ri=mod(float(i),2.)<.5?R*.28:R; vec3 q=p+s*Ri; vec4 c=uP*vec4(q,1.); vec2 u=c.xy/c.w*.5+.5; float z=vpos(u).z; float dz=z-q.z; o+=step(.02*Ri,dz)*smoothstep(Ri*2.2,Ri*.4,dz)*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); }
+  for(int i=0;i<N;i++){ float f=(float(i)+.5)/float(N), a=r0+float(i)*2.39996; vec3 s=vec3(cos(a),sin(a),0.)*sqrt(f); s=s-n*dot(s,n)+n*(.25+.6*f); float Ri=mod(float(i),2.)<.5?R*.28:R; vec3 q=p+s*Ri; vec4 c=uP*vec4(q,1.); vec2 u=c.xy/c.w*.5+.5; float z=vpos(u).z; float dz=z-q.z; o+=smoothstep(.05*Ri,.16*Ri,dz)*smoothstep(Ri*2.2,Ri*.4,dz)*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); }
   gl_FragColor=vec4(1.-o/float(N)); }`, { N: n });
 const volM = n => sm({ ...cam, ...G, ...MIST }, `#include <packing>\n${GLSL}\n${DEPTH} uniform mat4 uCW,uShM; uniform vec4 uMist; uniform float uMn,uMs; uniform vec3 uMc; uniform sampler2D tSh;
   void main(){ gl_FragColor=vec4(0.,0.,0.,1.); if(uUnder>.5||uMist.z<=0.) return; vec3 w=(uCW*vec4(vpos(vUv),1.)).xyz, o=uCW[3].xyz, d=w-o; float L=length(d); d/=L; float top=uMist.x+uMist.y*4., t0=0., t1=L; if(o.y>top){ if(d.y>-.002) return; t0=(top-o.y)/d.y; } else if(d.y>0.001) t1=min(t1,(top-o.y)/d.y); t1=min(t1,t0+uMist.w); if(t1<=t0) return;

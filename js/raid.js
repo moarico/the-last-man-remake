@@ -2,7 +2,7 @@
 import { T, V, G, Snd, TOUCH, clamp, lerp, rnd, sstep, terrain, ground, scene, air, camera, LAB } from './core.js';
 import { P, S, look, banner, say, jarvis, queue } from './state.js';
 import { HELI, HOSP, CORES, ROOFS, PAD, CACHES, HWZ, highY } from './city.js';
-import { floorAt } from './space.js';
+import { floorAt, Geo } from './space.js';
 import * as W from './foes.js';
 import * as F from './fx.js';
 import * as Life from './life.js';
@@ -14,7 +14,7 @@ const a = V(), b = V(), BLUE = '#7fd4ff', GOLD = '#ffc24a', RED = '#ff5a3c', GRE
 export const M = { cur: null, obj: '', name: '', clock: 0, marks: [], near: null, city: 100, mult: 1, raid: null, rest: 7, onSave() {}, onBoss() {}, onFall() {}, give(n, why) { n = Math.round(n); Tech.st.bag += n; F.pop?.(why, n); }, giveRep(n, why) { M.give(n / 5, why); } };
 
 /* ---------- gates: glowing rings to fly through ---------- */
-const gm = c => air(new T.MeshBasicMaterial({ color: new T.Color(...c) })), gNext = gm([1.2, 4.2, 7]), gLater = gm([.25, .7, 1.1]), ringG = new T.TorusGeometry(9, .32, 8, 48), gates = Array.from({ length: 18 }, () => { const m = new T.Mesh(ringG, gLater); m.visible = false; scene.add(m); return m; });
+const gm = c => air(new T.MeshBasicMaterial({ color: new T.Color(...c), vertexColors: true, side: T.DoubleSide })), gNext = gm([1.2, 4.2, 7]), gLater = gm([.25, .7, 1.1]), ringG = (() => { const g = new Geo(), W = [1, 1, 1], D = [.05, .05, .055]; for (let i = 0; i < 12; i++) { const a0 = i / 12 * 6.2832 + .06, a1 = (i + 1) / 12 * 6.2832 - .06, arc = (r0, r1, z, d, c, n = 5) => { for (let k = 0; k < n; k++) { const u = a0 + (a1 - a0) * k / n, v = a0 + (a1 - a0) * (k + 1) / n, P = (a, r, q) => [Math.cos(a) * r, Math.sin(a) * r, q]; for (const s of [-1, 1]) { const q = z + s * d; g.quad(...(s > 0 ? [P(u, r0, q), P(u, r1, q), P(v, r1, q), P(v, r0, q)] : [P(v, r0, q), P(v, r1, q), P(u, r1, q), P(u, r0, q)]).reverse(), [0, 0, s], 1, 1, c, 0, 0); } for (const [r, s] of [[r0, -1], [r1, 1]]) g.quad(P(u, r, z - s * d), P(v, r, z - s * d), P(v, r, z + s * d), P(u, r, z + s * d), [Math.cos(u) * s, Math.sin(u) * s, 0], 1, 1, c, 0, 0); } }; arc(9.05, 9.75, 0, .34, D); arc(8.86, 9.04, 0, .2, W); arc(9.3, 9.42, 0, .37, W.map(v => v * .5)); const m = (a0 + a1) / 2; for (const s of [-1, 1]) g.rod([Math.cos(m) * 8.8, Math.sin(m) * 8.8, 0], [Math.cos(m + s * .035) * 8.2, Math.sin(m + s * .035) * 8.2, 0], .09, W); } return g.build(); })(), gates = Array.from({ length: 18 }, () => { const m = new T.Mesh(ringG, gLater); m.visible = false; scene.add(m); return m; });
 class Gates {
   constructor(list, R = 9) { this.l = list; this.i = 0; this.R = R; list.forEach((p, i) => { const m = gates[i], n = list[i + 1] || list[i - 1]; m.position.copy(p); m.lookAt(i < list.length - 1 ? n : a.copy(p).multiplyScalar(2).sub(n)); m.scale.setScalar(R / 9); }); this.prev = P.p.clone(); }
   step(t) { gates.forEach((m, i) => { m.visible = i < this.l.length && i >= this.i && i < this.i + 4; m.material = i === this.i ? gNext : gLater; if (i === this.i) m.scale.setScalar(this.R / 9 * (1 + Math.sin(t * 5) * .03)); }); const p = this.l[this.i]; if (!p) return true; a.copy(P.p).setY(P.p.y + 1); const d = W.segD(this.prev, a, p); this.prev.copy(a); if (d < this.R) { this.i++; Snd.gate(this.i); F.emit(F.RING, p, F.ZERO, .5, this.R, this.R * 2.2, [1.4, 4, 6]); P.en = Math.min(P.maxEn, P.en + 9); if (this.i >= this.l.length) { this.end(); return true; } } return false; }

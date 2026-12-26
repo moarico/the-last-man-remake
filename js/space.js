@@ -72,6 +72,19 @@ export class Geo {
   }
   /* A straight beam between two points. */
   rod(a, b, t, col, kind = 0) { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = d.length(); const q = new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); this.box(a[0], a[1], a[2], t, l, t, col, kind, 0, q); }
+  /* A smooth skin over a row of outlines. look(i, k) gives each patch its [colour, kind]; edges sharper than the crease angle stay crisp. */
+  skin(rings, look, o = {}) {
+    const n = rings[0].length, loop = o.open ? n - 1 : n, F = [], at = new Map(), id = p => p.map(v => Math.round(v * 2e3)).join(), cr = o.crease ?? .62;
+    const add = (q, c) => { const [a, b, d] = [q[0], q[1], q[2]], e = q[3] || q[0], ux = d[0] - a[0], uy = d[1] - a[1], uz = d[2] - a[2], vx = e[0] - b[0], vy = e[1] - b[1], vz = e[2] - b[2], t = q[3] ? 1 : 0; let N;
+      if (t) N = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; else { const A = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], B = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]; N = [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]; }
+      const l = Math.hypot(...N); if (l < 1e-9) return; const f = { q, N, l, c }; F.push(f); for (const p of q) { const k = id(p); at.has(k) ? at.get(k).push(f) : at.set(k, [f]); } };
+    const S = o.flip ? -1 : 1, quad = (a, b, c, d, L) => add(S > 0 ? [a, b, c, d] : [a, d, c, b], L);
+    for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < loop; k++) { const j = (k + 1) % n, L = look(i, k); if (L) quad(rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k], L); }
+    const cap = (r, L, s) => { const c = [0, 1, 2].map(a => r.reduce((t, p) => t + p[a], 0) / n); for (let k = 0; k < n; k++) { const j = (k + 1) % n; add(s * S > 0 ? [c, r[k], r[j]] : [c, r[j], r[k]], L); } };
+    if (o.a) cap(rings[0], o.a, -1); if (o.b) cap(rings[rings.length - 1], o.b, 1);
+    for (const f of F) { const s = this.p.length / 3; for (const p of f.q) { let x = 0, y = 0, z = 0; for (const g of at.get(id(p))) if ((g.N[0] * f.N[0] + g.N[1] * f.N[1] + g.N[2] * f.N[2]) / (g.l * f.l) > cr) { x += g.N[0]; y += g.N[1]; z += g.N[2]; } const l = Math.hypot(x, y, z) || 1; this.p.push(...p); this.n.push(x / l, y / l, z / l); this.u.push(p[0] + p[2], p[1]); this.c.push(...f.c[0]); this.b.push(o.id || 0, f.c[1] || 0); } this.i.push(s, s + 1, s + 2); if (f.q[3]) this.i.push(s, s + 2, s + 3); }
+    return this;
+  }
   build() {
     const g = new T.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new T.Float32BufferAttribute(a, k));
     f('position', this.p, 3); f('normal', this.n, 3); f('uv', this.u, 2); f('color', this.c, 3); f('aB', this.b, 2); g.setIndex(this.i); return g;
